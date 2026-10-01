@@ -1,0 +1,2494 @@
+<!doctype html>
+<html>
+    <head>
+        <meta charset="utf8" />
+        <meta
+            name="viewport"
+            content="width=device-width,initial-scale=1,viewport-fit=cover"
+        />
+        <style>
+            :root {
+                color-scheme: light;
+                box-sizing: border-box;
+                padding-top: env(safe-area-inset-top, 0px);
+                padding-bottom: env(safe-area-inset-bottom, 0px);
+            }
+            html {
+                scroll-padding-top: env(safe-area-inset-top, 0px);
+            }
+            body {
+                margin: 0;
+                padding: 0;
+                font:
+                    14px -apple-system,
+                    BlinkMacSystemFont,
+                    sans-serif;
+                background: #faf9f5;
+                color: #141413;
+            }
+            img {
+                max-width: 100%;
+            }
+            [hidden]:not([hidden="until-found" i]) {
+                display: none !important;
+            }
+        </style>
+    </head>
+    <body>
+        <title>قطعه‌رس</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+            rel="stylesheet"
+            href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap"
+        />
+        <style>
+            /* Layout: mobile-first single column for the repairman app; wider two-pane board for the support panel. Workshop palette: steel ink + tool-yellow accent. */
+            :root {
+                --bg: #eef0ee;
+                --surface: #ffffff;
+                --surface-2: #f5f6f4;
+                --line: #d9ddd8;
+                --ink: #1c2422;
+                --muted: #5d6a66;
+                --accent: #f2b705;
+                --accent-ink: #1c2422;
+                --steel: #2f4a46;
+                --steel-ink: #ffffff;
+                --ok: #1f7a4d;
+                --ok-bg: #e1f2e8;
+                --warn: #8a5a00;
+                --warn-bg: #fdf0cc;
+                --info: #1f5a8a;
+                --info-bg: #e1ecf6;
+                --bad: #a3322a;
+                --bad-bg: #f8e2df;
+                --font: "Vazirmatn", Tahoma, "Segoe UI", sans-serif;
+                --r-sm: 8px;
+                --r-md: 14px;
+            }
+            @media (prefers-color-scheme: dark) {
+                :root:not([data-theme="light"]) {
+                    --bg: #131817;
+                    --surface: #1b2220;
+                    --surface-2: #222b29;
+                    --line: #334140;
+                    --ink: #e9eeec;
+                    --muted: #9aa9a4;
+                    --accent: #f2b705;
+                    --accent-ink: #1c2422;
+                    --steel: #4f7a73;
+                    --steel-ink: #ffffff;
+                    --ok: #6fd3a0;
+                    --ok-bg: #163327;
+                    --warn: #f2c75c;
+                    --warn-bg: #3a2e10;
+                    --info: #8cc2ee;
+                    --info-bg: #172c3e;
+                    --bad: #f19a90;
+                    --bad-bg: #3d1c19;
+                    color-scheme: dark;
+                }
+            }
+            :root[data-theme="dark"] {
+                --bg: #131817;
+                --surface: #1b2220;
+                --surface-2: #222b29;
+                --line: #334140;
+                --ink: #e9eeec;
+                --muted: #9aa9a4;
+                --accent: #f2b705;
+                --accent-ink: #1c2422;
+                --steel: #4f7a73;
+                --steel-ink: #ffffff;
+                --ok: #6fd3a0;
+                --ok-bg: #163327;
+                --warn: #f2c75c;
+                --warn-bg: #3a2e10;
+                --info: #8cc2ee;
+                --info-bg: #172c3e;
+                --bad: #f19a90;
+                --bad-bg: #3d1c19;
+                color-scheme: dark;
+            }
+            * {
+                box-sizing: border-box;
+            }
+            body {
+                direction: rtl;
+                background: var(--bg);
+                color: var(--ink);
+                font-family: var(--font);
+                font-size: 15px;
+                line-height: 1.7;
+                padding-inline: 16px;
+                padding-block: 0 32px;
+            }
+            button,
+            input,
+            select,
+            textarea {
+                font: inherit;
+                color: inherit;
+            }
+            h1,
+            h2,
+            h3 {
+                margin: 0;
+                line-height: 1.35;
+                text-wrap: balance;
+            }
+            .num {
+                font-variant-numeric: tabular-nums;
+            }
+            :focus-visible {
+                outline: 3px solid var(--accent);
+                outline-offset: 2px;
+            }
+
+            /* top bar */
+            .top {
+                position: sticky;
+                top: env(safe-area-inset-top, 0px);
+                z-index: 5;
+                background: var(--bg);
+                margin-inline: -16px;
+                padding: 10px 16px;
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                flex-wrap: wrap;
+                border-bottom: 1px solid var(--line);
+            }
+            .brand {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                font-weight: 800;
+                font-size: 18px;
+            }
+            .brand .mark {
+                width: 30px;
+                height: 30px;
+                border-radius: 8px;
+                background: var(--accent);
+                display: grid;
+                place-items: center;
+                color: var(--accent-ink);
+            }
+            .switch {
+                margin-inline-start: auto;
+                display: flex;
+                background: var(--surface);
+                border: 1px solid var(--line);
+                border-radius: 999px;
+                padding: 3px;
+            }
+            .switch button {
+                border: 0;
+                background: transparent;
+                padding: 5px 12px;
+                border-radius: 999px;
+                cursor: pointer;
+                font-weight: 500;
+                color: var(--muted);
+            }
+            .switch button[aria-pressed="true"] {
+                background: var(--steel);
+                color: var(--steel-ink);
+            }
+
+            /* app column */
+            .app {
+                max-width: 460px;
+                margin: 16px auto 0;
+            }
+            .steps {
+                display: flex;
+                gap: 6px;
+                margin-bottom: 14px;
+            }
+            .steps span {
+                flex: 1;
+                height: 5px;
+                border-radius: 3px;
+                background: var(--line);
+            }
+            .steps span.on {
+                background: var(--accent);
+            }
+            .eyebrow {
+                font-size: 12px;
+                color: var(--muted);
+                letter-spacing: 0.02em;
+            }
+            .screen-title {
+                font-size: 21px;
+                font-weight: 800;
+                margin-bottom: 4px;
+            }
+            .lead {
+                color: var(--muted);
+                margin: 0 0 14px;
+            }
+
+            .search {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                background: var(--surface);
+                border: 1.5px solid var(--line);
+                border-radius: var(--r-md);
+                padding: 4px 12px;
+            }
+            .search:focus-within {
+                border-color: var(--steel);
+            }
+            .search input {
+                border: 0;
+                background: transparent;
+                flex: 1;
+                min-width: 0;
+                padding: 10px 0;
+                outline: none;
+            }
+            .chips {
+                display: flex;
+                gap: 6px;
+                overflow-x: auto;
+                padding: 10px 0 4px;
+                scrollbar-width: none;
+            }
+            .chip {
+                border: 1px solid var(--line);
+                background: var(--surface);
+                border-radius: 999px;
+                padding: 4px 12px;
+                white-space: nowrap;
+                cursor: pointer;
+                font-size: 13px;
+            }
+            .chip[aria-pressed="true"] {
+                background: var(--ink);
+                color: var(--bg);
+                border-color: var(--ink);
+            }
+
+            .list {
+                display: grid;
+                gap: 10px;
+                margin-top: 10px;
+            }
+            .part {
+                display: grid;
+                grid-template-columns: 52px 1fr;
+                gap: 12px;
+                background: var(--surface);
+                border: 1px solid var(--line);
+                border-radius: var(--r-md);
+                padding: 12px;
+                cursor: pointer;
+                text-align: start;
+                width: 100%;
+            }
+            .part:hover {
+                border-color: var(--steel);
+            }
+            .part .ico {
+                width: 52px;
+                height: 52px;
+                border-radius: 10px;
+                background: var(--surface-2);
+                display: grid;
+                place-items: center;
+                color: var(--steel);
+            }
+            .part h3 {
+                font-size: 15px;
+                font-weight: 700;
+            }
+            .part .meta {
+                font-size: 12.5px;
+                color: var(--muted);
+            }
+            .part .row {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 8px;
+                margin-top: 4px;
+                flex-wrap: wrap;
+            }
+            .price {
+                font-weight: 800;
+            }
+            .code {
+                font-family: ui-monospace, Menlo, Consolas, monospace;
+                font-size: 12px;
+                direction: ltr;
+                unicode-bidi: isolate;
+                color: var(--muted);
+            }
+            .stock {
+                font-size: 12px;
+                padding: 1px 8px;
+                border-radius: 999px;
+            }
+            .stock.in {
+                background: var(--ok-bg);
+                color: var(--ok);
+            }
+            .stock.low {
+                background: var(--warn-bg);
+                color: var(--warn);
+            }
+            .empty {
+                text-align: center;
+                color: var(--muted);
+                padding: 28px 8px;
+            }
+
+            .card {
+                background: var(--surface);
+                border: 1px solid var(--line);
+                border-radius: var(--r-md);
+                padding: 16px;
+            }
+            .stack {
+                display: grid;
+                gap: 12px;
+            }
+            .kv {
+                display: flex;
+                justify-content: space-between;
+                gap: 12px;
+                font-size: 14px;
+            }
+            .kv span:first-child {
+                color: var(--muted);
+            }
+            .qty {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+            .qty button {
+                width: 36px;
+                height: 36px;
+                border-radius: 10px;
+                border: 1px solid var(--line);
+                background: var(--surface-2);
+                cursor: pointer;
+                font-size: 18px;
+            }
+            .qty output {
+                min-width: 28px;
+                text-align: center;
+                font-weight: 700;
+            }
+
+            label {
+                display: block;
+                font-weight: 500;
+                font-size: 14px;
+                margin-bottom: 4px;
+            }
+            .hint {
+                font-size: 12px;
+                color: var(--muted);
+            }
+            .field input,
+            .field textarea,
+            .field select {
+                width: 100%;
+                border: 1.5px solid var(--line);
+                background: var(--surface);
+                border-radius: 10px;
+                padding: 10px 12px;
+            }
+            .field input:focus,
+            .field textarea:focus,
+            .field select:focus {
+                border-color: var(--steel);
+                outline: none;
+            }
+            .field textarea {
+                min-height: 84px;
+                resize: vertical;
+            }
+            .ltr {
+                direction: ltr;
+                text-align: right;
+            }
+            .err {
+                color: var(--bad);
+                font-size: 12.5px;
+                min-height: 1em;
+            }
+
+            .opt {
+                display: grid;
+                grid-template-columns: auto 1fr;
+                gap: 12px;
+                border: 1.5px solid var(--line);
+                background: var(--surface);
+                border-radius: var(--r-md);
+                padding: 14px;
+                cursor: pointer;
+            }
+            .opt:has(input:checked) {
+                border-color: var(--steel);
+                box-shadow: 0 0 0 2px var(--steel) inset;
+            }
+            .opt input {
+                margin-top: 6px;
+                accent-color: var(--steel);
+                width: 18px;
+                height: 18px;
+            }
+            .opt h3 {
+                font-size: 15px;
+            }
+            .opt p {
+                margin: 2px 0 0;
+                font-size: 13px;
+                color: var(--muted);
+            }
+            .opt .fee {
+                font-weight: 700;
+                margin-top: 6px;
+                font-size: 14px;
+            }
+
+            .btn {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 8px;
+                border: 0;
+                border-radius: 12px;
+                padding: 12px 18px;
+                font-weight: 700;
+                cursor: pointer;
+            }
+            .btn.primary {
+                background: var(--accent);
+                color: var(--accent-ink);
+                width: 100%;
+            }
+            .btn.ghost {
+                background: transparent;
+                border: 1px solid var(--line);
+            }
+            .btn.steel {
+                background: var(--steel);
+                color: var(--steel-ink);
+            }
+            .btn:disabled {
+                opacity: 0.45;
+                cursor: not-allowed;
+            }
+            .bar {
+                display: flex;
+                gap: 10px;
+                margin-top: 16px;
+            }
+            .bar .btn.primary {
+                flex: 1;
+            }
+            .back {
+                background: none;
+                border: 0;
+                color: var(--muted);
+                cursor: pointer;
+                padding: 0;
+                margin-bottom: 8px;
+                font-size: 14px;
+            }
+
+            .total {
+                border-top: 1px dashed var(--line);
+                padding-top: 10px;
+                font-weight: 800;
+                font-size: 16px;
+            }
+
+            .timeline {
+                list-style: none;
+                margin: 0;
+                padding: 0;
+                display: grid;
+                gap: 0;
+            }
+            .timeline li {
+                display: grid;
+                grid-template-columns: 22px 1fr;
+                gap: 10px;
+                position: relative;
+                padding-bottom: 14px;
+            }
+            .timeline li::before {
+                content: "";
+                position: absolute;
+                right: 10px;
+                top: 20px;
+                bottom: 0;
+                width: 2px;
+                background: var(--line);
+            }
+            .timeline li:last-child::before {
+                display: none;
+            }
+            .dot {
+                width: 22px;
+                height: 22px;
+                border-radius: 50%;
+                border: 2px solid var(--line);
+                background: var(--surface);
+                margin-top: 2px;
+            }
+            .timeline li.done .dot {
+                background: var(--ok);
+                border-color: var(--ok);
+            }
+            .timeline li.now .dot {
+                background: var(--accent);
+                border-color: var(--accent);
+            }
+            .timeline li .t {
+                font-weight: 700;
+                font-size: 14px;
+            }
+            .timeline li .s {
+                font-size: 12.5px;
+                color: var(--muted);
+            }
+            .notice {
+                border-radius: 12px;
+                padding: 12px 14px;
+                font-size: 14px;
+            }
+            .notice.warn {
+                background: var(--warn-bg);
+                color: var(--warn);
+            }
+            .notice.ok {
+                background: var(--ok-bg);
+                color: var(--ok);
+            }
+            .notice.info {
+                background: var(--info-bg);
+                color: var(--info);
+            }
+            .myorders {
+                margin-top: 18px;
+            }
+            .mini {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 10px;
+                padding: 10px 0;
+                border-top: 1px solid var(--line);
+                cursor: pointer;
+                background: none;
+                border-inline: 0;
+                border-bottom: 0;
+                width: 100%;
+                text-align: start;
+            }
+
+            /* status pill */
+            .pill {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                font-size: 12px;
+                font-weight: 700;
+                padding: 2px 10px;
+                border-radius: 999px;
+                white-space: nowrap;
+            }
+            .pill::before {
+                content: "";
+                width: 7px;
+                height: 7px;
+                border-radius: 50%;
+                background: currentColor;
+            }
+            .st-new {
+                background: var(--warn-bg);
+                color: var(--warn);
+            }
+            .st-called {
+                background: var(--info-bg);
+                color: var(--info);
+            }
+            .st-paid {
+                background: var(--ok-bg);
+                color: var(--ok);
+            }
+            .st-dispatched {
+                background: var(--info-bg);
+                color: var(--info);
+            }
+            .st-delivered {
+                background: var(--surface-2);
+                color: var(--muted);
+            }
+            .st-cancelled {
+                background: var(--bad-bg);
+                color: var(--bad);
+            }
+            .dtag {
+                font-size: 12px;
+                border: 1px solid var(--line);
+                border-radius: 6px;
+                padding: 0 6px;
+                white-space: nowrap;
+            }
+            .dtag.expert {
+                border-color: var(--steel);
+                color: var(--steel);
+            }
+
+            /* admin */
+            .admin {
+                max-width: 1180px;
+                margin: 16px auto 0;
+            }
+            .admin-head {
+                display: flex;
+                align-items: end;
+                justify-content: space-between;
+                gap: 12px;
+                flex-wrap: wrap;
+                margin-bottom: 12px;
+            }
+            .stats {
+                display: grid;
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                gap: 10px;
+                margin-bottom: 12px;
+            }
+            .stat {
+                background: var(--surface);
+                border: 1px solid var(--line);
+                border-radius: 12px;
+                padding: 10px 14px;
+                cursor: pointer;
+                text-align: start;
+            }
+            .stat[aria-pressed="true"] {
+                border-color: var(--steel);
+                box-shadow: 0 0 0 1.5px var(--steel) inset;
+            }
+            .stat b {
+                display: block;
+                font-size: 24px;
+                font-weight: 800;
+            }
+            .stat span {
+                font-size: 12.5px;
+                color: var(--muted);
+            }
+            .filters {
+                display: flex;
+                gap: 8px;
+                flex-wrap: wrap;
+                margin-bottom: 10px;
+            }
+            .filters .search {
+                flex: 1;
+                min-width: 200px;
+            }
+            .filters select {
+                border: 1.5px solid var(--line);
+                background: var(--surface);
+                border-radius: 10px;
+                padding: 8px 10px;
+            }
+            .board {
+                display: grid;
+                grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+                gap: 14px;
+                align-items: start;
+            }
+            .orders {
+                display: grid;
+                gap: 8px;
+            }
+            .orow {
+                display: grid;
+                grid-template-columns: 1fr auto;
+                gap: 4px 10px;
+                background: var(--surface);
+                border: 1px solid var(--line);
+                border-radius: 12px;
+                padding: 12px 14px;
+                cursor: pointer;
+                text-align: start;
+                width: 100%;
+                border-inline-start: 4px solid var(--line);
+            }
+            .orow.urgent {
+                border-inline-start-color: var(--accent);
+            }
+            .orow[aria-current="true"] {
+                border-color: var(--steel);
+                box-shadow: 0 0 0 1.5px var(--steel) inset;
+            }
+            .orow .who {
+                font-weight: 700;
+            }
+            .orow .sub {
+                font-size: 12.5px;
+                color: var(--muted);
+                grid-column: 1/-1;
+                display: flex;
+                gap: 10px;
+                flex-wrap: wrap;
+            }
+            .detail {
+                position: sticky;
+                top: calc(env(safe-area-inset-top, 0px) + 70px);
+            }
+            .detail h2 {
+                font-size: 18px;
+            }
+            .section-t {
+                font-size: 12px;
+                color: var(--muted);
+                font-weight: 700;
+                letter-spacing: 0.03em;
+                margin-top: 6px;
+            }
+            .copy {
+                border: 1px solid var(--line);
+                background: var(--surface-2);
+                border-radius: 8px;
+                padding: 2px 8px;
+                cursor: pointer;
+                font-size: 12px;
+            }
+            .actions {
+                display: flex;
+                gap: 8px;
+                flex-wrap: wrap;
+            }
+            .log {
+                list-style: none;
+                padding: 0;
+                margin: 0;
+                display: grid;
+                gap: 6px;
+                font-size: 13px;
+            }
+            .log li {
+                background: var(--surface-2);
+                border-radius: 8px;
+                padding: 6px 10px;
+            }
+            .log time {
+                color: var(--muted);
+                font-size: 12px;
+                margin-inline-start: 6px;
+            }
+            .toast {
+                position: fixed;
+                bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+                left: 50%;
+                transform: translateX(-50%);
+                background: var(--ink);
+                color: var(--bg);
+                padding: 10px 16px;
+                border-radius: 10px;
+                font-size: 14px;
+                z-index: 20;
+                max-width: calc(100% - 32px);
+            }
+            .demo-note {
+                font-size: 12px;
+                color: var(--muted);
+                text-align: center;
+                margin-top: 20px;
+            }
+
+            /* expert */
+            .who-card {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+            }
+            .avatar {
+                width: 46px;
+                height: 46px;
+                border-radius: 50%;
+                background: var(--steel);
+                color: var(--steel-ink);
+                display: grid;
+                place-items: center;
+                font-weight: 800;
+                flex: none;
+            }
+            .who-card select {
+                border: 1.5px solid var(--line);
+                background: var(--surface);
+                border-radius: 10px;
+                padding: 6px 8px;
+                max-width: 100%;
+            }
+            .toggle {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                margin-inline-start: auto;
+                font-size: 13px;
+                cursor: pointer;
+                white-space: nowrap;
+            }
+            .toggle input {
+                width: 40px;
+                height: 22px;
+                appearance: none;
+                border-radius: 999px;
+                background: var(--line);
+                position: relative;
+                cursor: pointer;
+                transition: background 0.2s;
+            }
+            .toggle input::after {
+                content: "";
+                position: absolute;
+                top: 3px;
+                right: 3px;
+                width: 16px;
+                height: 16px;
+                border-radius: 50%;
+                background: var(--surface);
+                transition: right 0.2s;
+            }
+            .toggle input:checked {
+                background: var(--ok);
+            }
+            .toggle input:checked::after {
+                right: 21px;
+            }
+            .kpis {
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 8px;
+            }
+            .kpi {
+                background: var(--surface-2);
+                border-radius: 10px;
+                padding: 8px 10px;
+            }
+            .kpi b {
+                display: block;
+                font-size: 17px;
+                font-weight: 800;
+            }
+            .kpi span {
+                font-size: 12px;
+                color: var(--muted);
+            }
+            .seg {
+                display: flex;
+                background: var(--surface);
+                border: 1px solid var(--line);
+                border-radius: 12px;
+                padding: 3px;
+                gap: 3px;
+                margin: 14px 0 10px;
+            }
+            .seg button {
+                flex: 1;
+                border: 0;
+                background: transparent;
+                border-radius: 9px;
+                padding: 7px 4px;
+                cursor: pointer;
+                font-weight: 500;
+                color: var(--muted);
+                font-size: 14px;
+            }
+            .seg button[aria-pressed="true"] {
+                background: var(--ink);
+                color: var(--bg);
+            }
+            .job {
+                background: var(--surface);
+                border: 1px solid var(--line);
+                border-radius: var(--r-md);
+                padding: 14px;
+                display: grid;
+                gap: 8px;
+            }
+            .job .top-row {
+                display: flex;
+                justify-content: space-between;
+                gap: 8px;
+                align-items: start;
+            }
+            .job h3 {
+                font-size: 15px;
+            }
+            .job .facts {
+                display: flex;
+                gap: 6px 14px;
+                flex-wrap: wrap;
+                font-size: 13px;
+                color: var(--muted);
+            }
+            .earn {
+                font-weight: 800;
+                color: var(--ok);
+            }
+            .tips {
+                margin: 0;
+                padding-inline-start: 18px;
+                font-size: 13.5px;
+            }
+            .tips li {
+                margin-bottom: 2px;
+            }
+            .check {
+                display: flex;
+                gap: 10px;
+                align-items: center;
+                padding: 8px 0;
+                border-top: 1px solid var(--line);
+                cursor: pointer;
+                font-weight: 400;
+                margin: 0;
+            }
+            .check input {
+                width: 20px;
+                height: 20px;
+                accent-color: var(--ok);
+            }
+            .stage-now {
+                font-size: 13px;
+                font-weight: 700;
+                color: var(--steel);
+            }
+            @media (max-width: 420px) {
+                .switch {
+                    margin-inline-start: 0;
+                    width: 100%;
+                }
+                .switch button {
+                    flex: 1;
+                    padding: 5px 6px;
+                }
+            }
+            @media (max-width: 820px) {
+                .board {
+                    grid-template-columns: 1fr;
+                }
+                .detail {
+                    position: static;
+                }
+                .stats {
+                    grid-template-columns: repeat(2, minmax(0, 1fr));
+                }
+            }
+            @media (prefers-reduced-motion: reduce) {
+                * {
+                    transition: none !important;
+                    animation: none !important;
+                }
+            }
+        </style>
+
+        <header class="top">
+            <div class="brand">
+                <span class="mark" aria-hidden="true">
+                    <svg
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.4"
+                        stroke-linecap="round"
+                    >
+                        <path
+                            d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"
+                        />
+                    </svg> </span
+                >قطعه‌رس
+            </div>
+            <div class="switch" role="group" aria-label="نما">
+                <button id="tab-app" aria-pressed="true">تعمیرکار</button>
+                <button id="tab-expert" aria-pressed="false">
+                    کارشناس فنی
+                </button>
+                <button id="tab-admin" aria-pressed="false">پشتیبانی</button>
+            </div>
+        </header>
+
+        <main id="view-app" class="app"></main>
+        <main id="view-expert" class="app" hidden></main>
+        <main id="view-admin" class="admin" hidden></main>
+        <div id="toast" class="toast" hidden></div>
+
+        <script>
+            (function () {
+                const fa = (n) => Number(n).toLocaleString("fa-IR");
+                const toman = (n) => fa(n) + " تومان";
+                const faDigits = (s) =>
+                    String(s).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[d]);
+                const enDigits = (s) =>
+                    String(s)
+                        .replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))
+                        .replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+                const when = (ts) =>
+                    new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+                        month: "long",
+                        day: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                    }).format(new Date(ts));
+                const esc = (s) =>
+                    String(s ?? "").replace(
+                        /[&<>"']/g,
+                        (c) =>
+                            ({
+                                "&": "&amp;",
+                                "<": "&lt;",
+                                ">": "&gt;",
+                                '"': "&quot;",
+                                "'": "&#39;",
+                            })[c],
+                    );
+
+                const ICONS = {
+                    fridge: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M5 10h14M9 5v2M9 13v3"/></svg>',
+                    washer: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="2" width="18" height="20" rx="2"/><circle cx="12" cy="13" r="5"/><path d="M7 5h2"/></svg>',
+                    ac: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="9" rx="2"/><path d="M6 17v2M12 17v3M18 17v2M5 10h14"/></svg>',
+                    boiler: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="2" width="14" height="16" rx="2"/><path d="M12 7c-1.5 2-2 3-2 4a2 2 0 0 0 4 0c0-1-.5-2-2-4zM9 18v3M15 18v3"/></svg>',
+                    dish: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="2" width="18" height="20" rx="2"/><path d="M3 7h18M7 12h10M7 16h10"/></svg>',
+                };
+                const CATS = [
+                    { id: "all", name: "همه" },
+                    { id: "fridge", name: "یخچال و فریزر" },
+                    { id: "washer", name: "لباسشویی" },
+                    { id: "ac", name: "کولر گازی" },
+                    { id: "boiler", name: "پکیج" },
+                    { id: "dish", name: "ظرفشویی" },
+                ];
+                const PARTS = [
+                    {
+                        id: "p1",
+                        cat: "fridge",
+                        name: "ترموستات یخچال",
+                        code: "TH-077B",
+                        fits: "یخچال‌های تک‌درب و دوقلو، اغلب مدل‌های ایرانی",
+                        price: 385000,
+                        stock: 24,
+                    },
+                    {
+                        id: "p2",
+                        cat: "fridge",
+                        name: "فن موتور اواپراتور ۱۲ ولت",
+                        code: "FM-12V-DF",
+                        fits: "یخچال‌های نوفراست ساید بای ساید",
+                        price: 1240000,
+                        stock: 6,
+                    },
+                    {
+                        id: "p3",
+                        cat: "fridge",
+                        name: "سنسور دیفراست NTC ۵ کیلواهم",
+                        code: "NTC-5K-DF",
+                        fits: "نوفراست، کابل ۵۰ سانتی",
+                        price: 295000,
+                        stock: 40,
+                    },
+                    {
+                        id: "p4",
+                        cat: "fridge",
+                        name: "رله و اورلود کمپرسور",
+                        code: "RL-PTC-01",
+                        fits: "کمپرسورهای ۱/۵ تا ۱/۳ اسب",
+                        price: 240000,
+                        stock: 3,
+                    },
+                    {
+                        id: "p5",
+                        cat: "washer",
+                        name: "پمپ تخلیه لباسشویی",
+                        code: "DP-30W-220",
+                        fits: "درب از جلو، ۳۰ وات، ۲۲۰ ولت",
+                        price: 690000,
+                        stock: 15,
+                    },
+                    {
+                        id: "p6",
+                        cat: "washer",
+                        name: "شیر برقی ورودی دوقلو",
+                        code: "IV-2W-180",
+                        fits: "خروجی ۱۸۰ درجه، اغلب مدل‌ها",
+                        price: 520000,
+                        stock: 11,
+                    },
+                    {
+                        id: "p7",
+                        cat: "washer",
+                        name: "بلبرینگ و کاسه‌نمد دیگ",
+                        code: "BR-6205-SET",
+                        fits: "۶۲۰۵ و ۶۲۰۶ با کاسه‌نمد",
+                        price: 780000,
+                        stock: 8,
+                    },
+                    {
+                        id: "p8",
+                        cat: "washer",
+                        name: "برد اصلی لباسشویی ۸ کیلو",
+                        code: "MB-8KG-V3",
+                        fits: "نیاز به تطبیق شماره برد",
+                        price: 4850000,
+                        stock: 2,
+                        expert: true,
+                    },
+                    {
+                        id: "p9",
+                        cat: "ac",
+                        name: "خازن کولر ۳۵ میکروفاراد",
+                        code: "CAP-35UF-450",
+                        fits: "کولر گازی ۱۸ تا ۲۴ هزار",
+                        price: 310000,
+                        stock: 30,
+                    },
+                    {
+                        id: "p10",
+                        cat: "ac",
+                        name: "کمپرسور روتاری ۱۸۰۰۰",
+                        code: "CMP-R410-18K",
+                        fits: "گاز R410a، اسپلیت ۱۸ هزار",
+                        price: 16900000,
+                        stock: 2,
+                        expert: true,
+                    },
+                    {
+                        id: "p11",
+                        cat: "ac",
+                        name: "برد کنترل یونیت داخلی",
+                        code: "IDU-PCB-12",
+                        fits: "اسپلیت ۹ تا ۱۲ هزار",
+                        price: 2950000,
+                        stock: 4,
+                        expert: true,
+                    },
+                    {
+                        id: "p12",
+                        cat: "boiler",
+                        name: "پمپ سیرکولاسیون پکیج",
+                        code: "CP-15-60",
+                        fits: "پکیج‌های دیواری ۲۴ تا ۲۸ کیلووات",
+                        price: 3450000,
+                        stock: 7,
+                    },
+                    {
+                        id: "p13",
+                        cat: "boiler",
+                        name: "شیر سه‌راهه پکیج",
+                        code: "3W-VLV-24",
+                        fits: "موتور شیر و بدنه کامل",
+                        price: 2100000,
+                        stock: 5,
+                        expert: true,
+                    },
+                    {
+                        id: "p14",
+                        cat: "boiler",
+                        name: "ترانس جرقه زن",
+                        code: "IGN-TR-15",
+                        fits: "جرقه زن الکترونیکی، دو سیم",
+                        price: 640000,
+                        stock: 19,
+                    },
+                    {
+                        id: "p15",
+                        cat: "dish",
+                        name: "المنت حرارتی ظرفشویی",
+                        code: "HE-1800W",
+                        fits: "۱۸۰۰ وات، نصب داخلی",
+                        price: 1150000,
+                        stock: 9,
+                    },
+                    {
+                        id: "p16",
+                        cat: "dish",
+                        name: "موتور پمپ شستشو",
+                        code: "WP-80W-DW",
+                        fits: "ظرفشویی ۱۲ و ۱۴ نفره",
+                        price: 2780000,
+                        stock: 3,
+                    },
+                ];
+                const DELIVERY = {
+                    bike: {
+                        name: "پیک موتوری",
+                        fee: 85000,
+                        eta: "حدود ۴۵ دقیقه",
+                        desc: "قطعه با پیک موتوری به آدرس مشتری می‌رسد. مناسب وقتی خودتان نصب را بلدید.",
+                    },
+                    expert: {
+                        name: "همراه کارشناس فنی",
+                        fee: 450000,
+                        eta: "حدود ۹۰ دقیقه",
+                        desc: "یک کارشناس فنی قطعه را می‌آورد و در نصب و راه‌اندازی کنارتان است.",
+                    },
+                };
+                const STATUS = {
+                    new: { t: "در انتظار تماس پشتیبانی" },
+                    called: { t: "در انتظار پرداخت" },
+                    paid: { t: "پرداخت شد، آماده ارسال" },
+                    dispatched: { t: "در مسیر" },
+                    delivered: { t: "تحویل شد" },
+                    cancelled: { t: "لغو شد" },
+                };
+                const FLOW = [
+                    "new",
+                    "called",
+                    "paid",
+                    "dispatched",
+                    "delivered",
+                ];
+                const EXPERTS = [
+                    {
+                        id: "e1",
+                        name: "مهندس توکلی",
+                        skill: "کولر گازی و پکیج",
+                        initials: "ت",
+                    },
+                    {
+                        id: "e2",
+                        name: "مهندس شریفی",
+                        skill: "لباسشویی و ظرفشویی",
+                        initials: "ش",
+                    },
+                    {
+                        id: "e3",
+                        name: "مهندس امینی",
+                        skill: "یخچال و برد الکترونیک",
+                        initials: "ا",
+                    },
+                ];
+                const EXPERT_SHARE = 0.7; // سهم کارشناس از هزینه اعزام
+                const JOB = [
+                    {
+                        k: "accepted",
+                        t: "کار پذیرفته شد",
+                        btn: "قطعه را از انبار تحویل گرفتم",
+                    },
+                    {
+                        k: "picked",
+                        t: "قطعه از انبار تحویل گرفته شد",
+                        btn: "حرکت به سمت محل مشتری",
+                    },
+                    {
+                        k: "enroute",
+                        t: "در مسیر محل مشتری",
+                        btn: "به محل رسیدم",
+                    },
+                    {
+                        k: "arrived",
+                        t: "در محل حاضر است",
+                        btn: "ثبت پایان کار",
+                    },
+                    { k: "done", t: "نصب و تحویل انجام شد", btn: "" },
+                ];
+                const expertById = (id) => EXPERTS.find((e) => e.id === id);
+                const jobT = (o) =>
+                    (JOB.find((j) => j.k === o.job) || {}).t || "";
+                const TIPS = {
+                    p8: [
+                        "شماره برد قدیمی را با برچسب برد جدید تطبیق دهید.",
+                        "قبل از باز کردن، دوشاخه را بکشید و ۵ دقیقه صبر کنید.",
+                        "از سوکت‌ها قبل از جدا کردن عکس بگیرید.",
+                        "بعد از نصب، برنامه تست سرویس را اجرا کنید.",
+                    ],
+                    p10: [
+                        "گاز سیستم را با دستگاه ریکاوری تخلیه کنید.",
+                        "بعد از جوشکاری، تست نشتی با نیتروژن بگیرید.",
+                        "وکیوم حداقل ۲۰ دقیقه، سپس شارژ R410a طبق پلاک.",
+                        "جریان کمپرسور را بعد از راه‌اندازی اندازه بگیرید.",
+                    ],
+                    p11: [
+                        "ولتاژ ورودی و فیوز برد قدیمی را چک کنید.",
+                        "سیم سنسورها را دقیقاً به همان کانکتور وصل کنید.",
+                        "کد خطا را بعد از روشن کردن با ریموت بررسی کنید.",
+                    ],
+                    p13: [
+                        "آب مدار گرمایش را تخلیه کنید.",
+                        "اورینگ‌ها را با قطعات نو عوض کنید.",
+                        "بعد از نصب، هواگیری مدار و تنظیم فشار ۱٫۲ بار.",
+                    ],
+                };
+                const TIPS_DEFAULT = [
+                    "برق دستگاه را قبل از کار قطع کنید.",
+                    "مشخصات قطعه قدیمی را با قطعه جدید تطبیق دهید.",
+                    "بعد از نصب، دستگاه را جلوی تعمیرکار تست کنید.",
+                ];
+
+                /* ---------- store (this browser only; demo) ---------- */
+                const KEY = "ghateres-demo-v2";
+                function seed() {
+                    const now = Date.now(),
+                        m = 60000;
+                    const mk = (id, partId, qty, del, status, mins, o) => {
+                        const p = PARTS.find((x) => x.id === partId);
+                        return Object.assign(
+                            {
+                                id,
+                                partId,
+                                partName: p.name,
+                                code: p.code,
+                                unit: p.price,
+                                qty,
+                                delivery: del,
+                                fee: DELIVERY[del].fee,
+                                status,
+                                created: now - mins * m,
+                                log: [
+                                    {
+                                        at: now - mins * m,
+                                        text: "سفارش ثبت شد",
+                                    },
+                                ],
+                                example: true,
+                            },
+                            o,
+                        );
+                    };
+                    return [
+                        mk("QR-10248", "p9", 1, "bike", "new", 6, {
+                            tech: "رضا کریمی",
+                            mobile: "09121234567",
+                            custName: "خانم مرادی",
+                            custPhone: "09351112233",
+                            city: "تهران",
+                            address:
+                                "سعادت‌آباد، خیابان سرو غربی، کوچه ۱۲، پلاک ۸، واحد ۳",
+                            landmark: "روبروی نانوایی",
+                            note: "کولر روشن می‌شود ولی کمپرسور استارت نمی‌خورد",
+                        }),
+                        mk("QR-10247", "p8", 1, "expert", "new", 14, {
+                            tech: "مهدی صالحی",
+                            mobile: "09197654321",
+                            custName: "آقای نوری",
+                            custPhone: "",
+                            city: "کرج",
+                            address:
+                                "گوهردشت، بلوار انقلاب، خیابان ۱۸ شرقی، پلاک ۴۲",
+                            landmark: "",
+                            note: "شماره روی برد پاک شده، کارشناس عکس برد را ببیند",
+                        }),
+                        mk("QR-10244", "p12", 1, "bike", "called", 38, {
+                            tech: "علی احمدی",
+                            mobile: "09123334455",
+                            custName: "خانم رضایی",
+                            custPhone: "09125556677",
+                            city: "تهران",
+                            address: "پونک، خیابان عدل، کوچه ششم، پلاک ۳",
+                            landmark: "زنگ دوم",
+                            note: "",
+                        }),
+                        mk("QR-10239", "p5", 2, "bike", "dispatched", 75, {
+                            tech: "حسین یزدانی",
+                            mobile: "09381239876",
+                            custName: "آقای کاظمی",
+                            custPhone: "",
+                            city: "تهران",
+                            address:
+                                "نارمک، میدان هفتم، کوچه ابراهیمی، پلاک ۱۹",
+                            landmark: "",
+                            note: "",
+                            courier: "پیک: آقای جعفری",
+                        }),
+                        mk("QR-10233", "p10", 1, "expert", "paid", 120, {
+                            tech: "سعید محمدی",
+                            mobile: "09104443322",
+                            custName: "شرکت آریا",
+                            custPhone: "02188776655",
+                            city: "تهران",
+                            address:
+                                "ونک، خیابان ملاصدرا، شیخ بهایی شمالی، پلاک ۷۰، طبقه ۴",
+                            landmark: "نگهبانی لابی",
+                            note: "شارژ گاز هم لازم است",
+                            courier: "کارشناس: مهندس توکلی",
+                            expertId: "e1",
+                            job: "accepted",
+                        }),
+                        mk("QR-10236", "p13", 1, "expert", "paid", 52, {
+                            tech: "امیر قاسمی",
+                            mobile: "09129871234",
+                            custName: "آقای فرهادی",
+                            custPhone: "",
+                            city: "تهران",
+                            address:
+                                "شهرک غرب، فاز ۲، خیابان زرافشان، پلاک ۱۴، واحد ۶",
+                            landmark: "",
+                            note: "پکیج آب گرم دارد ولی شوفاژ گرم نمی‌شود",
+                        }),
+                        mk("QR-10230", "p11", 1, "expert", "paid", 95, {
+                            tech: "وحید رستمی",
+                            mobile: "09356547788",
+                            custName: "خانم صدری",
+                            custPhone: "",
+                            city: "تهران",
+                            address:
+                                "پاسداران، گلستان دوم، کوچه نیلوفر، پلاک ۲",
+                            landmark: "درب سبز",
+                            note: "یونیت داخلی خطای E1 می‌دهد",
+                        }),
+                        mk("QR-10215", "p11", 1, "expert", "delivered", 420, {
+                            tech: "رضا کریمی",
+                            mobile: "09121234567",
+                            custName: "آقای بهرامی",
+                            custPhone: "",
+                            city: "تهران",
+                            address: "یوسف‌آباد، خیابان ۳۳، پلاک ۹",
+                            landmark: "",
+                            note: "",
+                            courier: "کارشناس: مهندس توکلی",
+                            expertId: "e1",
+                            job: "done",
+                            report: "برد تعویض شد، دستگاه تست شد و خطا برطرف شد.",
+                        }),
+                        mk("QR-10221", "p1", 1, "bike", "delivered", 300, {
+                            tech: "رضا کریمی",
+                            mobile: "09121234567",
+                            custName: "آقای حسینی",
+                            custPhone: "",
+                            city: "تهران",
+                            address:
+                                "تهرانپارس، فلکه سوم، خیابان ۱۹۶ غربی، پلاک ۵",
+                            landmark: "",
+                            note: "",
+                        }),
+                    ].map((o) => {
+                        // fill history consistent with status
+                        const steps = FLOW.slice(1, FLOW.indexOf(o.status) + 1);
+                        const labels = {
+                            called: "تماس گرفته شد، اطلاعات تکمیل شد",
+                            paid: "پرداخت آنلاین انجام شد",
+                            dispatched: "ارسال شد",
+                            delivered: "تحویل مشتری شد",
+                        };
+                        steps.forEach((s, i) =>
+                            o.log.push({
+                                at: o.created + (i + 1) * 9 * m,
+                                text: labels[s],
+                            }),
+                        );
+                        return o;
+                    });
+                }
+                let orders;
+                try {
+                    orders = JSON.parse(localStorage.getItem(KEY));
+                } catch (e) {}
+                if (!Array.isArray(orders)) orders = seed();
+                let myIds = [];
+                try {
+                    myIds =
+                        JSON.parse(localStorage.getItem(KEY + "-mine")) || [];
+                } catch (e) {}
+                function save() {
+                    try {
+                        localStorage.setItem(KEY, JSON.stringify(orders));
+                        localStorage.setItem(
+                            KEY + "-mine",
+                            JSON.stringify(myIds),
+                        );
+                    } catch (e) {}
+                }
+                function total(o) {
+                    return o.unit * o.qty + o.fee;
+                }
+                function setStatus(o, s, text) {
+                    o.status = s;
+                    o.log.push({ at: Date.now(), text });
+                    save();
+                }
+
+                let toastT;
+                function toast(msg) {
+                    const t = document.getElementById("toast");
+                    t.textContent = msg;
+                    t.hidden = false;
+                    clearTimeout(toastT);
+                    toastT = setTimeout(() => (t.hidden = true), 2600);
+                }
+
+                /* ---------- view switch ---------- */
+                const vApp = document.getElementById("view-app"),
+                    vExpert = document.getElementById("view-expert"),
+                    vAdmin = document.getElementById("view-admin");
+                function show(which) {
+                    const views = {
+                        app: [vApp, renderApp],
+                        expert: [vExpert, renderExpert],
+                        admin: [vAdmin, renderAdmin],
+                    };
+                    for (const k in views) {
+                        views[k][0].hidden = k !== which;
+                        document
+                            .getElementById("tab-" + k)
+                            .setAttribute("aria-pressed", k === which);
+                    }
+                    views[which][1]();
+                    window.scrollTo(0, 0);
+                }
+                ["app", "expert", "admin"].forEach(
+                    (k) =>
+                        (document.getElementById("tab-" + k).onclick = () =>
+                            show(k)),
+                );
+
+                /* ---------- repairman app ---------- */
+                const S = {
+                    step: "search",
+                    q: "",
+                    cat: "all",
+                    part: null,
+                    qty: 1,
+                    form: {
+                        tech: "",
+                        mobile: "",
+                        custName: "",
+                        custPhone: "",
+                        city: "تهران",
+                        address: "",
+                        landmark: "",
+                        note: "",
+                    },
+                    delivery: "bike",
+                    track: null,
+                };
+                const stepIdx = {
+                    search: 0,
+                    part: 1,
+                    info: 2,
+                    delivery: 3,
+                    track: 4,
+                };
+
+                function stepsBar() {
+                    const i = stepIdx[S.step];
+                    return (
+                        '<div class="steps" aria-hidden="true">' +
+                        [0, 1, 2, 3, 4]
+                            .map(
+                                (k) =>
+                                    `<span class="${k <= i ? "on" : ""}"></span>`,
+                            )
+                            .join("") +
+                        "</div>"
+                    );
+                }
+
+                function renderApp() {
+                    const f = {
+                        search: appSearch,
+                        part: appPart,
+                        info: appInfo,
+                        delivery: appDelivery,
+                        track: appTrack,
+                    }[S.step];
+                    f();
+                }
+                function appSearch() {
+                    vApp.innerHTML =
+                        stepsBar() +
+                        `
+    <div class="eyebrow">مرحله ۱ از ۴</div>
+    <h1 class="screen-title">کدام قطعه را لازم دارید؟</h1>
+    <p class="lead">نام قطعه، کد فنی یا مدل دستگاه را بنویسید.</p>
+    <div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="مثلاً خازن ۳۵ یا DP-30W" value="${esc(S.q)}" aria-label="جستجوی قطعه"></div>
+    <div class="chips" role="group" aria-label="دسته">${CATS.map((c) => `<button class="chip" data-cat="${c.id}" aria-pressed="${S.cat === c.id}">${c.name}</button>`).join("")}</div>
+    <div class="list" id="results"></div>
+    ${myOrdersBlock()}`;
+                    const q = document.getElementById("q");
+                    q.oninput = () => {
+                        S.q = q.value;
+                        drawResults();
+                    };
+                    vApp.querySelectorAll("[data-cat]").forEach(
+                        (b) =>
+                            (b.onclick = () => {
+                                S.cat = b.dataset.cat;
+                                vApp.querySelectorAll("[data-cat]").forEach(
+                                    (x) =>
+                                        x.setAttribute("aria-pressed", x === b),
+                                );
+                                drawResults();
+                            }),
+                    );
+                    bindMine();
+                    drawResults();
+                }
+                function drawResults() {
+                    const term = enDigits(S.q.trim()).toLowerCase();
+                    const hits = PARTS.filter(
+                        (p) =>
+                            (S.cat === "all" || p.cat === S.cat) &&
+                            (!term ||
+                                (enDigits(p.name + " " + p.fits) + " " + p.code)
+                                    .toLowerCase()
+                                    .includes(term)),
+                    );
+                    const el = document.getElementById("results");
+                    el.innerHTML = hits.length
+                        ? hits
+                              .map(
+                                  (p) => `
+    <button class="part" data-id="${p.id}">
+      <span class="ico">${ICONS[p.cat]}</span>
+      <span style="min-width:0">
+        <h3>${p.name}</h3>
+        <span class="meta">${p.fits}</span>
+        <span class="row"><span class="code">${p.code}</span><span class="stock ${p.stock < 5 ? "low" : "in"}">${p.stock < 5 ? "فقط " + fa(p.stock) + " عدد" : "موجود"}</span></span>
+        <span class="row"><span class="price num">${toman(p.price)}</span></span>
+      </span>
+    </button>`,
+                              )
+                              .join("")
+                        : `<div class="empty">قطعه‌ای با این مشخصات پیدا نشد.<br>کد روی قطعه قدیمی را امتحان کنید یا با پشتیبانی تماس بگیرید.</div>`;
+                    el.querySelectorAll(".part").forEach(
+                        (b) =>
+                            (b.onclick = () => {
+                                S.part = PARTS.find(
+                                    (p) => p.id === b.dataset.id,
+                                );
+                                S.qty = 1;
+                                S.delivery = S.part.expert ? "expert" : "bike";
+                                S.step = "part";
+                                renderApp();
+                                window.scrollTo(0, 0);
+                            }),
+                    );
+                }
+                function myOrdersBlock() {
+                    const mine = orders
+                        .filter((o) => myIds.includes(o.id))
+                        .sort((a, b) => b.created - a.created);
+                    if (!mine.length) return "";
+                    return `<div class="myorders card"><h2 style="font-size:15px">سفارش‌های من</h2>${mine
+                        .map(
+                            (o) => `
+    <button class="mini" data-track="${o.id}"><span><b>${o.partName}</b><br><span class="hint num">${faDigits(o.id)}</span></span><span class="pill st-${o.status}">${STATUS[o.status].t}</span></button>`,
+                        )
+                        .join("")}</div>`;
+                }
+                function bindMine() {
+                    vApp.querySelectorAll("[data-track]").forEach(
+                        (b) =>
+                            (b.onclick = () => {
+                                S.track = b.dataset.track;
+                                S.step = "track";
+                                renderApp();
+                            }),
+                    );
+                }
+
+                function appPart() {
+                    const p = S.part;
+                    vApp.innerHTML =
+                        stepsBar() +
+                        `
+    <button class="back" id="back">→ بازگشت به جستجو</button>
+    <div class="eyebrow">مرحله ۲ از ۴</div>
+    <h1 class="screen-title">${p.name}</h1>
+    <div class="card stack">
+      <div style="display:flex;gap:12px;align-items:center"><span class="part" style="all:unset"><span class="ico" style="width:56px;height:56px;border-radius:10px;background:var(--surface-2);display:grid;place-items:center;color:var(--steel)">${ICONS[p.cat]}</span></span>
+        <div><div class="code">${p.code}</div><div class="hint">${p.fits}</div></div></div>
+      <div class="kv"><span>قیمت واحد</span><span class="num">${toman(p.price)}</span></div>
+      <div class="kv"><span>موجودی انبار</span><span class="num">${fa(p.stock)} عدد</span></div>
+      <div class="kv" style="align-items:center"><span>تعداد</span>
+        <span class="qty"><button id="minus" aria-label="کم کردن">−</button><output id="qv" class="num">${fa(S.qty)}</output><button id="plus" aria-label="اضافه کردن">+</button></span></div>
+      ${p.expert ? '<div class="notice info">نصب این قطعه تخصصی است. پیشنهاد ما ارسال همراه کارشناس فنی است.</div>' : ""}
+      <div class="kv total"><span>جمع قطعه</span><span class="num" id="sub">${toman(p.price * S.qty)}</span></div>
+    </div>
+    <div class="bar"><button class="btn primary" id="next">انتخاب و ادامه</button></div>`;
+                    document.getElementById("back").onclick = () => {
+                        S.step = "search";
+                        renderApp();
+                    };
+                    const upd = () => {
+                        document.getElementById("qv").textContent = fa(S.qty);
+                        document.getElementById("sub").textContent = toman(
+                            p.price * S.qty,
+                        );
+                    };
+                    document.getElementById("minus").onclick = () => {
+                        if (S.qty > 1) {
+                            S.qty--;
+                            upd();
+                        }
+                    };
+                    document.getElementById("plus").onclick = () => {
+                        if (S.qty < p.stock) {
+                            S.qty++;
+                            upd();
+                        }
+                    };
+                    document.getElementById("next").onclick = () => {
+                        S.step = "info";
+                        renderApp();
+                        window.scrollTo(0, 0);
+                    };
+                }
+
+                function appInfo() {
+                    const f = S.form;
+                    vApp.innerHTML =
+                        stepsBar() +
+                        `
+    <button class="back" id="back">→ بازگشت</button>
+    <div class="eyebrow">مرحله ۳ از ۴</div>
+    <h1 class="screen-title">قطعه کجا برسد؟</h1>
+    <p class="lead">   امروز (خانه مشتری) و شماره موبایل خودتان را وارد کنید. پشتیبانی برای تکمیل اطلاعات با شما تماس می‌گیرد.</p>
+    <form id="f" class="card stack" novalidate>
+      <div class="field"><label for="tech">نام شما (تعمیرکار)</label><input id="tech" value="${esc(f.tech)}" autocomplete="name"><div class="err" id="e-tech"></div></div>
+      <div class="field"><label for="mobile">موبایل شما</label><input id="mobile" class="ltr num" inputmode="numeric" placeholder="09xxxxxxxxx" value="${esc(f.mobile)}" autocomplete="tel"><div class="hint">پشتیبانی با همین شماره تماس می‌گیرد.</div><div class="err" id="e-mobile"></div></div>
+      <div class="field"><label for="city">شهر</label><select id="city">${["تهران", "کرج", "اصفهان", "شیراز", "مشهد", "تبریز"].map((c) => `<option ${c === f.city ? "selected" : ""}>${c}</option>`).join("")}</select></div>
+      <div class="field"><label for="address">آدرس دقیق محل مشتری</label><textarea id="address" placeholder="محله، خیابان، کوچه، پلاک، واحد">${esc(f.address)}</textarea><div class="err" id="e-address"></div></div>
+      <div class="field"><label for="landmark">نشانی کمکی <span class="hint">(اختیاری)</span></label><input id="landmark" placeholder="مثلاً روبروی داروخانه، زنگ دوم" value="${esc(f.landmark)}"></div>
+      <div class="field"><label for="custName">نام مشتری <span class="hint">(اختیاری)</span></label><input id="custName" value="${esc(f.custName)}"></div>
+      <div class="field"><label for="custPhone">تلفن مشتری <span class="hint">(اختیاری)</span></label><input id="custPhone" class="ltr num" inputmode="numeric" value="${esc(f.custPhone)}"></div>
+      <div class="field"><label for="note">توضیح خرابی <span class="hint">(اختیاری)</span></label><textarea id="note" placeholder="مدل دستگاه، علائم خرابی، شماره روی قطعه قدیمی">${esc(f.note)}</textarea></div>
+      <button class="btn primary" type="submit">ادامه: روش ارسال</button>
+    </form>`;
+                    document.getElementById("back").onclick = () => {
+                        read();
+                        S.step = "part";
+                        renderApp();
+                    };
+                    function read() {
+                        [
+                            "tech",
+                            "mobile",
+                            "city",
+                            "address",
+                            "landmark",
+                            "custName",
+                            "custPhone",
+                            "note",
+                        ].forEach(
+                            (k) =>
+                                (f[k] = document
+                                    .getElementById(k)
+                                    .value.trim()),
+                        );
+                    }
+                    document.getElementById("f").onsubmit = (e) => {
+                        e.preventDefault();
+                        read();
+                        f.mobile = enDigits(f.mobile).replace(/\D/g, "");
+                        f.custPhone = enDigits(f.custPhone).replace(/\D/g, "");
+                        const errs = {
+                            tech: f.tech ? "" : "نام خود را بنویسید.",
+                            mobile: /^09\d{9}$/.test(f.mobile)
+                                ? ""
+                                : "شماره موبایل باید ۱۱ رقم باشد و با ۰۹ شروع شود.",
+                            address:
+                                f.address.length >= 10
+                                    ? ""
+                                    : "آدرس را کامل‌تر بنویسید تا پیک راحت پیدا کند.",
+                        };
+                        let ok = true;
+                        for (const k in errs) {
+                            document.getElementById("e-" + k).textContent =
+                                errs[k];
+                            if (errs[k]) ok = false;
+                        }
+                        if (!ok) {
+                            const first = Object.keys(errs).find(
+                                (k) => errs[k],
+                            );
+                            document.getElementById(first).focus();
+                            return;
+                        }
+                        S.step = "delivery";
+                        renderApp();
+                        window.scrollTo(0, 0);
+                    };
+                }
+
+                function appDelivery() {
+                    const p = S.part;
+                    const opt = (k) => {
+                        const d = DELIVERY[k];
+                        return `<label class="opt"><input type="radio" name="dl" value="${k}" ${S.delivery === k ? "checked" : ""}>
+    <span><h3>${d.name}${k === "expert" && p.expert ? ' <span class="dtag expert">پیشنهادی</span>' : ""}</h3><p>${d.desc}</p><div class="fee num">${toman(d.fee)} · ${d.eta}</div></span></label>`;
+                    };
+                    vApp.innerHTML =
+                        stepsBar() +
+                        `
+    <button class="back" id="back">→ بازگشت</button>
+    <div class="eyebrow">مرحله ۴ از ۴</div>
+    <h1 class="screen-title">چطور ارسال شود؟</h1>
+    <p class="lead">اگر با این قطعه کار نکرده‌اید، کارشناس فنی می‌آید و کمک‌تان می‌کند.</p>
+    <div class="stack">${opt("expert")}${opt("bike")}</div>
+    <div class="card stack" style="margin-top:14px">
+      <div class="kv"><span>${p.name} × ${fa(S.qty)}</span><span class="num">${toman(p.price * S.qty)}</span></div>
+      <div class="kv"><span>هزینه ارسال</span><span class="num" id="fee">${toman(DELIVERY[S.delivery].fee)}</span></div>
+      <div class="kv total"><span>مبلغ قابل پرداخت</span><span class="num" id="tot">${toman(p.price * S.qty + DELIVERY[S.delivery].fee)}</span></div>
+      <div class="hint">پرداخت بعد از تماس پشتیبانی و تأیید سفارش انجام می‌شود.</div>
+    </div>
+    <div class="bar"><button class="btn primary" id="submit">ثبت درخواست</button></div>`;
+                    document.getElementById("back").onclick = () => {
+                        S.step = "info";
+                        renderApp();
+                    };
+                    vApp.querySelectorAll("input[name=dl]").forEach(
+                        (r) =>
+                            (r.onchange = () => {
+                                S.delivery = r.value;
+                                document.getElementById("fee").textContent =
+                                    toman(DELIVERY[S.delivery].fee);
+                                document.getElementById("tot").textContent =
+                                    toman(
+                                        p.price * S.qty +
+                                            DELIVERY[S.delivery].fee,
+                                    );
+                            }),
+                    );
+                    document.getElementById("submit").onclick = () => {
+                        const max = orders.reduce(
+                            (m, o) => Math.max(m, +o.id.split("-")[1]),
+                            10000,
+                        );
+                        const o = Object.assign(
+                            {
+                                id: "QR-" + (max + 1),
+                                partId: p.id,
+                                partName: p.name,
+                                code: p.code,
+                                unit: p.price,
+                                qty: S.qty,
+                                delivery: S.delivery,
+                                fee: DELIVERY[S.delivery].fee,
+                                status: "new",
+                                created: Date.now(),
+                                log: [{ at: Date.now(), text: "سفارش ثبت شد" }],
+                            },
+                            S.form,
+                        );
+                        orders.unshift(o);
+                        myIds.push(o.id);
+                        save();
+                        S.track = o.id;
+                        S.step = "track";
+                        S.q = "";
+                        renderApp();
+                        window.scrollTo(0, 0);
+                        toast("درخواست ثبت شد");
+                    };
+                }
+
+                function appTrack() {
+                    const o = orders.find((x) => x.id === S.track);
+                    if (!o) {
+                        S.step = "search";
+                        return renderApp();
+                    }
+                    const i = FLOW.indexOf(o.status);
+                    const lines = [
+                        ["new", "درخواست ثبت شد", "منتظر تماس پشتیبانی بمانید"],
+                        [
+                            "called",
+                            "پشتیبانی تماس گرفت",
+                            "اطلاعات تکمیل شد، نوبت پرداخت",
+                        ],
+                        ["paid", "پرداخت انجام شد", "قطعه آماده ارسال است"],
+                        [
+                            "dispatched",
+                            o.delivery === "expert"
+                                ? "کارشناس در مسیر است"
+                                : "پیک در مسیر است",
+                            o.delivery === "expert" && o.job
+                                ? jobT(o)
+                                : o.courier || DELIVERY[o.delivery].eta,
+                        ],
+                        ["delivered", "تحویل شد", ""],
+                    ];
+                    const msg = {
+                        new: `<div class="notice warn">کارشناس پشتیبانی تا چند دقیقه دیگر با شماره <b class="num">${faDigits(o.mobile)}</b> تماس می‌گیرد.</div>`,
+                        called: `<div class="notice info">سفارش تأیید شد. برای ارسال، مبلغ را پرداخت کنید.</div>`,
+                        paid: `<div class="notice ok">پرداخت ثبت شد. ${o.delivery === "expert" ? (o.expertId ? esc(expertById(o.expertId).name) + " کار را پذیرفت: " + jobT(o) : "در حال پیدا کردن کارشناس فنی آزاد…") : "پیک به‌زودی راه می‌افتد."}</div>`,
+                        dispatched: `<div class="notice ok">${esc(o.courier || "")} ${DELIVERY[o.delivery].eta}</div>`,
+                        delivered: `<div class="notice ok">قطعه تحویل شد.${o.report ? " گزارش کارشناس: " + esc(o.report) : ""}</div>`,
+                        cancelled: `<div class="notice warn" style="background:var(--bad-bg);color:var(--bad)">این سفارش لغو شده است.</div>`,
+                    }[o.status];
+                    vApp.innerHTML =
+                        stepsBar() +
+                        `
+    <button class="back" id="back">→ جستجوی قطعه جدید</button>
+    <div class="eyebrow num">سفارش ${faDigits(o.id)}</div>
+    <h1 class="screen-title">${o.partName}</h1>
+    <div class="stack">
+      ${msg}
+      <div class="card"><ol class="timeline">${lines.map(([k, t, s], n) => `<li class="${o.status === "cancelled" ? "" : n < i ? "done" : n === i ? "now" : ""}"><span class="dot"></span><div><div class="t">${t}</div>${s ? `<div class="s">${esc(s)}</div>` : ""}</div></li>`).join("")}</ol></div>
+      <div class="card stack">
+        <div class="kv"><span>قطعه</span><span>${o.partName} × ${fa(o.qty)}</span></div>
+        <div class="kv"><span>روش ارسال</span><span>${DELIVERY[o.delivery].name}</span></div>
+        <div class="kv"><span>آدرس</span><span style="text-align:left;max-width:60%">${esc(o.city)}، ${esc(o.address)}</span></div>
+        <div class="kv total"><span>مبلغ</span><span class="num">${toman(total(o))}</span></div>
+      </div>
+      ${o.status === "called" ? `<button class="btn primary" id="pay">پرداخت ${toman(total(o))}</button><div class="hint" style="text-align:center">نسخه نمایشی: پرداخت واقعی انجام نمی‌شود.</div>` : ""}
+      ${o.status === "new" ? `<div class="hint" style="text-align:center">برای دیدن ادامه مسیر، به «پنل پشتیبانی» بروید و تماس را ثبت کنید.</div>` : ""}
+    </div>`;
+                    document.getElementById("back").onclick = () => {
+                        S.step = "search";
+                        S.part = null;
+                        renderApp();
+                    };
+                    const pay = document.getElementById("pay");
+                    if (pay)
+                        pay.onclick = () => {
+                            setStatus(o, "paid", "پرداخت آنلاین انجام شد");
+                            toast("پرداخت انجام شد");
+                            renderApp();
+                        };
+                }
+
+                /* ---------- admin panel ---------- */
+                const A = { filter: "open", q: "", del: "all", sel: null };
+                function renderAdmin() {
+                    const cnt = (s) =>
+                        orders.filter((o) => o.status === s).length;
+                    const stats = [
+                        ["new", "در انتظار تماس", cnt("new")],
+                        ["called", "در انتظار پرداخت", cnt("called")],
+                        ["paid", "آماده ارسال", cnt("paid")],
+                        ["dispatched", "در مسیر", cnt("dispatched")],
+                    ];
+                    vAdmin.innerHTML = `
+    <div class="admin-head"><div><div class="eyebrow">پنل پشتیبانی</div><h1 class="screen-title">سفارش‌های امروز</h1></div>
+      <button class="btn ghost" id="reset">بازگرداندن داده نمونه</button></div>
+    <div class="stats">${stats.map(([k, l, n]) => `<button class="stat" data-st="${k}" aria-pressed="${A.filter === k}"><b class="num">${fa(n)}</b><span>${l}</span></button>`).join("")}</div>
+    <div class="filters">
+      <div class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="aq" type="search" placeholder="شماره سفارش، موبایل، نام یا قطعه" value="${esc(A.q)}" aria-label="جستجو در سفارش‌ها"></div>
+      <select id="af" aria-label="وضعیت"><option value="open">همه سفارش‌های باز</option><option value="all">همه</option>${Object.keys(
+          STATUS,
+      )
+          .map((k) => `<option value="${k}">${STATUS[k].t}</option>`)
+          .join("")}</select>
+      <select id="ad" aria-label="روش ارسال"><option value="all">همه روش‌ها</option><option value="expert">همراه کارشناس</option><option value="bike">پیک موتوری</option></select>
+    </div>
+    <div class="board"><div class="orders" id="olist"></div><aside class="detail" id="odetail"></aside></div>
+    <p class="demo-note">داده‌ها نمونه هستند و فقط در همین مرورگر ذخیره می‌شوند.</p>`;
+                    document.getElementById("af").value = A.filter;
+                    document.getElementById("ad").value = A.del;
+                    document.getElementById("aq").oninput = (e) => {
+                        A.q = e.target.value;
+                        drawOrders();
+                    };
+                    document.getElementById("af").onchange = (e) => {
+                        A.filter = e.target.value;
+                        renderAdmin();
+                    };
+                    document.getElementById("ad").onchange = (e) => {
+                        A.del = e.target.value;
+                        drawOrders();
+                    };
+                    vAdmin.querySelectorAll("[data-st]").forEach(
+                        (b) =>
+                            (b.onclick = () => {
+                                A.filter =
+                                    A.filter === b.dataset.st
+                                        ? "open"
+                                        : b.dataset.st;
+                                renderAdmin();
+                            }),
+                    );
+                    document.getElementById("reset").onclick = () => {
+                        orders = seed();
+                        myIds = [];
+                        save();
+                        A.sel = null;
+                        renderAdmin();
+                        toast("داده نمونه بازگردانده شد");
+                    };
+                    drawOrders();
+                }
+                function drawOrders() {
+                    const term = enDigits(A.q.trim()).toLowerCase();
+                    const list = orders
+                        .filter((o) => {
+                            if (
+                                A.filter === "open" &&
+                                ["delivered", "cancelled"].includes(o.status)
+                            )
+                                return false;
+                            if (
+                                !["open", "all"].includes(A.filter) &&
+                                o.status !== A.filter
+                            )
+                                return false;
+                            if (A.del !== "all" && o.delivery !== A.del)
+                                return false;
+                            if (
+                                term &&
+                                !(
+                                    o.id +
+                                    " " +
+                                    o.mobile +
+                                    " " +
+                                    o.tech +
+                                    " " +
+                                    o.partName +
+                                    " " +
+                                    o.custName +
+                                    " " +
+                                    o.address
+                                )
+                                    .toLowerCase()
+                                    .includes(term)
+                            )
+                                return false;
+                            return true;
+                        })
+                        .sort(
+                            (a, b) =>
+                                (a.status === "new" ? 0 : 1) -
+                                    (b.status === "new" ? 0 : 1) ||
+                                b.created - a.created,
+                        );
+                    if (!A.sel || !list.find((o) => o.id === A.sel))
+                        A.sel = list[0]?.id || null;
+                    const el = document.getElementById("olist");
+                    el.innerHTML = list.length
+                        ? list
+                              .map(
+                                  (o) => `
+    <button class="orow ${o.status === "new" ? "urgent" : ""}" data-o="${o.id}" aria-current="${o.id === A.sel}">
+      <span class="who">${esc(o.tech)} <span class="hint num" style="font-weight:400">${faDigits(o.mobile)}</span></span>
+      <span class="pill st-${o.status}">${STATUS[o.status].t}</span>
+      <span class="sub"><span class="num">${faDigits(o.id)}</span><span>${o.partName} × ${fa(o.qty)}</span><span class="dtag ${o.delivery}">${DELIVERY[o.delivery].name}</span><span>${esc(o.city)}</span><span>${when(o.created)}</span></span>
+    </button>`,
+                              )
+                              .join("")
+                        : '<div class="empty card">سفارشی با این فیلتر نیست.</div>';
+                    el.querySelectorAll("[data-o]").forEach(
+                        (b) =>
+                            (b.onclick = () => {
+                                A.sel = b.dataset.o;
+                                drawOrders();
+                                if (innerWidth < 820)
+                                    document
+                                        .getElementById("odetail")
+                                        .scrollIntoView({ behavior: "smooth" });
+                            }),
+                    );
+                    drawDetail();
+                }
+                function drawDetail() {
+                    const box = document.getElementById("odetail");
+                    const o = orders.find((x) => x.id === A.sel);
+                    if (!o) {
+                        box.innerHTML =
+                            '<div class="card empty">یک سفارش را انتخاب کنید.</div>';
+                        return;
+                    }
+                    const expertRun =
+                        o.delivery === "expert" &&
+                        ["paid", "dispatched"].includes(o.status);
+                    const next = expertRun
+                        ? []
+                        : {
+                              new: [
+                                  ["called", "ثبت تماس و تأیید سفارش", "steel"],
+                              ],
+                              called: [["paid", "ثبت پرداخت (دستی)", "ghost"]],
+                              paid: [
+                                  [
+                                      "dispatched",
+                                      o.delivery === "expert"
+                                          ? "اعزام کارشناس"
+                                          : "ارسال با پیک",
+                                      "steel",
+                                  ],
+                              ],
+                              dispatched: [["delivered", "تحویل شد", "steel"]],
+                              delivered: [],
+                              cancelled: [],
+                          }[o.status];
+                    const labels = {
+                        called: "تماس گرفته شد، اطلاعات تکمیل شد",
+                        paid: "پرداخت به‌صورت دستی ثبت شد",
+                        dispatched: "ارسال شد",
+                        delivered: "تحویل مشتری شد",
+                    };
+                    box.innerHTML = `<div class="card stack">
+    <div style="display:flex;justify-content:space-between;gap:8px;align-items:start;flex-wrap:wrap"><div><div class="eyebrow num">${faDigits(o.id)} · ${when(o.created)}</div><h2>${o.partName}</h2></div><span class="pill st-${o.status}">${STATUS[o.status].t}</span></div>
+    ${o.example ? '<div class="hint">سفارش نمونه</div>' : ""}
+    <div class="section-t">تعمیرکار</div>
+    <div class="kv"><span>نام</span><span>${esc(o.tech)}</span></div>
+    <div class="kv"><span>موبایل</span><span><span class="num ltr" id="mob">${o.mobile}</span> <button class="copy" data-copy="${o.mobile}">کپی</button></span></div>
+    <div class="section-t">محل تحویل (مشتری)</div>
+    <div class="kv"><span>مشتری</span><span>${esc(o.custName) || "—"}</span></div>
+    <div class="kv"><span>تلفن مشتری</span><span class="num">${o.custPhone ? `${o.custPhone} <button class="copy" data-copy="${o.custPhone}">کپی</button>` : "—"}</span></div>
+    <div class="kv"><span>آدرس</span><span style="text-align:left;max-width:65%">${esc(o.city)}، ${esc(o.address)}</span></div>
+    ${o.landmark ? `<div class="kv"><span>نشانی کمکی</span><span>${esc(o.landmark)}</span></div>` : ""}
+    ${o.note ? `<div class="kv"><span>توضیح خرابی</span><span style="text-align:left;max-width:65%">${esc(o.note)}</span></div>` : ""}
+    <div class="section-t">سفارش و ارسال</div>
+    <div class="kv"><span>قطعه</span><span>${o.partName} <span class="code">${o.code}</span></span></div>
+    <div class="kv"><span>تعداد × قیمت</span><span class="num">${fa(o.qty)} × ${toman(o.unit)}</span></div>
+    <div class="kv"><span>روش ارسال</span><span class="dtag ${o.delivery}">${DELIVERY[o.delivery].name}</span></div>
+    ${o.delivery === "expert" ? `<div class="kv"><span>کارشناس</span><span>${o.expertId ? esc(expertById(o.expertId).name) + ' · <span class="stage-now">' + jobT(o) + "</span>" : "تعیین نشده"}</span></div>` : ""}
+    ${o.report ? `<div class="kv"><span>گزارش کارشناس</span><span style="text-align:left;max-width:65%">${esc(o.report)}</span></div>` : ""}
+    <div class="kv"><span>هزینه ارسال</span><span class="num">${toman(o.fee)}</span></div>
+    <div class="kv total"><span>جمع کل</span><span class="num">${toman(total(o))}</span></div>
+    ${
+        o.delivery === "expert"
+            ? ["paid", "called", "new"].includes(o.status) && !o.expertId
+                ? `<div class="field"><label for="assign">ارجاع به کارشناس</label><div style="display:flex;gap:8px"><select id="assign" style="flex:1">${EXPERTS.map((e) => `<option value="${e.id}">${e.name} · ${e.skill}</option>`).join("")}</select><button class="btn steel" id="doassign" ${o.status !== "paid" ? "disabled" : ""}>ارجاع</button></div><div class="hint">${o.status === "paid" ? "یا منتظر بمانید تا یک کارشناس آزاد کار را از پنل خودش بپذیرد." : "بعد از پرداخت قابل ارجاع است."}</div></div>`
+                : ""
+            : `<div class="field"><label for="courier">پیک</label><input id="courier" placeholder="نام و شماره پیک" value="${esc(o.courier || "")}"></div>`
+    }
+    <div class="field"><label for="cnote">یادداشت تماس</label><textarea id="cnote" placeholder="مثلاً مدل دستگاه تأیید شد، زنگ واحد ۳"></textarea></div>
+    <div class="actions">
+      ${next.map(([s, l, c]) => `<button class="btn ${c}" data-next="${s}">${l}</button>`).join("")}
+      <button class="btn ghost" id="addnote">ذخیره یادداشت</button>
+      ${!["delivered", "cancelled"].includes(o.status) ? '<button class="btn ghost" id="cancel" style="color:var(--bad)">لغو سفارش</button>' : ""}
+    </div>
+    <div id="confirm" hidden class="notice warn">این سفارش لغو شود؟ <button class="btn ghost" id="yes" style="padding:4px 10px">بله، لغو کن</button> <button class="btn ghost" id="no" style="padding:4px 10px">نه</button></div>
+    ${expertRun ? '<div class="hint">مراحل اعزام را کارشناس در پنل خودش ثبت می‌کند.</div>' : ""}
+    ${o.status === "called" ? '<div class="hint">تعمیرکار در اپ دکمه پرداخت را می‌بیند. اگر کارت‌به‌کارت پرداخت کرد، دستی ثبت کنید.</div>' : ""}
+    <div class="section-t">سابقه</div>
+    <ul class="log">${o.log
+        .slice()
+        .reverse()
+        .map((l) => `<li>${esc(l.text)}<time>${when(l.at)}</time></li>`)
+        .join("")}</ul>
+  </div>`;
+                    const courier = document.getElementById("courier");
+                    if (courier)
+                        courier.onchange = () => {
+                            o.courier = courier.value.trim();
+                            save();
+                        };
+                    const da = document.getElementById("doassign");
+                    if (da)
+                        da.onclick = () => {
+                            assignExpert(
+                                o,
+                                document.getElementById("assign").value,
+                                "ارجاع توسط پشتیبانی به ",
+                            );
+                            renderAdmin();
+                            toast("به کارشناس ارجاع شد");
+                        };
+                    box.querySelectorAll("[data-copy]").forEach(
+                        (b) =>
+                            (b.onclick = () => {
+                                navigator.clipboard
+                                    ?.writeText(b.dataset.copy)
+                                    .then(
+                                        () => toast("شماره کپی شد"),
+                                        () =>
+                                            toast(
+                                                "کپی نشد، شماره را دستی انتخاب کنید",
+                                            ),
+                                    );
+                            }),
+                    );
+                    box.querySelectorAll("[data-next]").forEach(
+                        (b) =>
+                            (b.onclick = () => {
+                                if (courier) o.courier = courier.value.trim();
+                                const n = document
+                                    .getElementById("cnote")
+                                    .value.trim();
+                                if (n)
+                                    o.log.push({
+                                        at: Date.now(),
+                                        text: "یادداشت: " + n,
+                                    });
+                                setStatus(
+                                    o,
+                                    b.dataset.next,
+                                    labels[b.dataset.next] +
+                                        (b.dataset.next === "dispatched" &&
+                                        o.courier
+                                            ? " (" + o.courier + ")"
+                                            : ""),
+                                );
+                                toast(STATUS[o.status].t);
+                                renderAdmin();
+                            }),
+                    );
+                    document.getElementById("addnote").onclick = () => {
+                        const n = document.getElementById("cnote").value.trim();
+                        if (!n) return toast("یادداشت خالی است");
+                        o.log.push({ at: Date.now(), text: "یادداشت: " + n });
+                        save();
+                        drawDetail();
+                        toast("یادداشت ذخیره شد");
+                    };
+                    const c = document.getElementById("cancel");
+                    if (c) {
+                        c.onclick = () =>
+                            (document.getElementById("confirm").hidden = false);
+                        document.getElementById("no").onclick = () =>
+                            (document.getElementById("confirm").hidden = true);
+                        document.getElementById("yes").onclick = () => {
+                            setStatus(o, "cancelled", "سفارش لغو شد");
+                            renderAdmin();
+                            toast("سفارش لغو شد");
+                        };
+                    }
+                }
+
+                /* ---------- technical expert panel ---------- */
+                const E = {
+                    me: "e1",
+                    tab: "new",
+                    open: null,
+                    online: true,
+                    checks: {},
+                };
+                function assignExpert(o, eid, prefix) {
+                    const e = expertById(eid);
+                    o.expertId = eid;
+                    o.job = "accepted";
+                    o.courier = "کارشناس: " + e.name;
+                    o.log.push({
+                        at: Date.now(),
+                        text:
+                            (prefix || "") +
+                            e.name +
+                            (prefix ? "" : " کار را پذیرفت"),
+                    });
+                    save();
+                }
+                function advanceJob(o) {
+                    const i = JOB.findIndex((j) => j.k === o.job),
+                        nx = JOB[i + 1];
+                    if (!nx) return;
+                    o.job = nx.k;
+                    if (nx.k === "enroute") o.status = "dispatched";
+                    if (nx.k === "done") o.status = "delivered";
+                    o.log.push({ at: Date.now(), text: "کارشناس: " + nx.t });
+                    save();
+                }
+                const shortArea = (a) => esc(String(a).split("،")[0]);
+                const earn = (o) => Math.round(o.fee * EXPERT_SHARE);
+                function renderExpert() {
+                    const me = expertById(E.me);
+                    const pool = orders.filter(
+                        (o) =>
+                            o.delivery === "expert" &&
+                            o.status === "paid" &&
+                            !o.expertId,
+                    );
+                    const mine = orders.filter(
+                        (o) =>
+                            o.expertId === E.me &&
+                            o.job !== "done" &&
+                            o.status !== "cancelled",
+                    );
+                    const done = orders.filter(
+                        (o) => o.expertId === E.me && o.job === "done",
+                    );
+                    if (E.open) {
+                        const o = orders.find((x) => x.id === E.open);
+                        if (o && o.expertId === E.me) return expertJob(o);
+                        E.open = null;
+                    }
+                    const lists = { new: pool, active: mine, done };
+                    vExpert.innerHTML = `
+    <div class="eyebrow">پنل کارشناس فنی</div>
+    <div class="card stack" style="margin-top:6px">
+      <div class="who-card"><span class="avatar">${me.initials}</span>
+        <div style="min-width:0"><select id="eme" aria-label="کارشناس">${EXPERTS.map((e) => `<option value="${e.id}" ${e.id === E.me ? "selected" : ""}>${e.name}</option>`).join("")}</select><div class="hint">${me.skill}</div></div>
+        <label class="toggle" for="eon"><input type="checkbox" id="eon" ${E.online ? "checked" : ""}>${E.online ? "آماده کار" : "خارج از خدمت"}</label></div>
+      <div class="kpis">
+        <div class="kpi"><b class="num">${fa(mine.length)}</b><span>کار در جریان</span></div>
+        <div class="kpi"><b class="num">${fa(done.length)}</b><span>کار انجام‌شده</span></div>
+        <div class="kpi"><b class="num">${fa(done.reduce((s, o) => s + earn(o), 0) / 1000)}<small style="font-size:11px;font-weight:500"> هزار</small></b><span>درآمد (تومان)</span></div>
+      </div>
+    </div>
+    <div class="seg" role="group" aria-label="فهرست کارها">
+      <button data-t="new" aria-pressed="${E.tab === "new"}">کار جدید <span class="num">(${fa(pool.length)})</span></button>
+      <button data-t="active" aria-pressed="${E.tab === "active"}">در جریان <span class="num">(${fa(mine.length)})</span></button>
+      <button data-t="done" aria-pressed="${E.tab === "done"}">انجام‌شده</button>
+    </div>
+    <div class="list" style="margin-top:0">${
+        E.tab === "new" && !E.online
+            ? '<div class="empty card">برای دیدن کارهای جدید، وضعیت را روی «آماده کار» بگذارید.</div>'
+            : lists[E.tab].length
+              ? lists[E.tab].map((o) => jobCard(o, E.tab)).join("")
+              : `<div class="empty card">${{ new: "فعلاً کار جدیدی نیست. سفارش‌های «همراه کارشناس» بعد از پرداخت اینجا می‌آیند.", active: "کار در جریانی ندارید. از تب «کار جدید» یک کار بپذیرید.", done: "هنوز کاری تمام نشده است." }[E.tab]}</div>`
+    }</div>
+    <p class="demo-note">نسخه نمایشی: کارشناس را از فهرست بالا عوض کنید تا کارهای هر نفر را ببینید.</p>`;
+                    document.getElementById("eme").onchange = (e) => {
+                        E.me = e.target.value;
+                        E.open = null;
+                        renderExpert();
+                    };
+                    document.getElementById("eon").onchange = (e) => {
+                        E.online = e.target.checked;
+                        renderExpert();
+                    };
+                    vExpert.querySelectorAll("[data-t]").forEach(
+                        (b) =>
+                            (b.onclick = () => {
+                                E.tab = b.dataset.t;
+                                renderExpert();
+                            }),
+                    );
+                    vExpert.querySelectorAll("[data-accept]").forEach(
+                        (b) =>
+                            (b.onclick = () => {
+                                const o = orders.find(
+                                    (x) => x.id === b.dataset.accept,
+                                );
+                                if (!o || o.expertId) {
+                                    toast("این کار را کارشناس دیگری پذیرفت");
+                                    return renderExpert();
+                                }
+                                assignExpert(o, E.me);
+                                E.open = o.id;
+                                E.tab = "active";
+                                toast("کار پذیرفته شد");
+                                renderExpert();
+                                window.scrollTo(0, 0);
+                            }),
+                    );
+                    vExpert.querySelectorAll("[data-open]").forEach(
+                        (b) =>
+                            (b.onclick = () => {
+                                E.open = b.dataset.open;
+                                renderExpert();
+                                window.scrollTo(0, 0);
+                            }),
+                    );
+                }
+                function jobCard(o, tab) {
+                    return `<div class="job">
+    <div class="top-row"><div><h3>${o.partName}${o.qty > 1 ? " × " + fa(o.qty) : ""}</h3><span class="code">${o.code}</span></div>
+      ${tab === "new" ? `<span class="earn num">${toman(earn(o))}</span>` : tab === "done" ? `<span class="pill st-delivered">انجام شد</span>` : `<span class="pill st-${o.status}">${jobT(o)}</span>`}</div>
+    <div class="facts"><span>${esc(o.city)}، ${shortArea(o.address)}</span><span class="num">${faDigits(o.id)}</span><span>${when(o.created)}</span></div>
+    ${o.note && tab !== "done" ? `<div class="hint">خرابی: ${esc(o.note)}</div>` : ""}
+    ${tab === "done" && o.report ? `<div class="hint">${esc(o.report)}</div>` : ""}
+    ${
+        tab === "new"
+            ? `<button class="btn primary" data-accept="${o.id}">قبول کار</button><div class="hint" style="text-align:center">آدرس کامل و شماره تعمیرکار بعد از قبول کار نمایش داده می‌شود.</div>`
+            : tab === "active"
+              ? `<button class="btn steel" data-open="${o.id}">مشاهده و ادامه کار</button>`
+              : `<div class="kv"><span>درآمد این کار</span><span class="earn num">${toman(earn(o))}</span></div>`
+    }
+  </div>`;
+                }
+                function expertJob(o) {
+                    const i = JOB.findIndex((j) => j.k === o.job),
+                        cur = JOB[i];
+                    const checks =
+                        E.checks[o.id] ||
+                        (E.checks[o.id] = { a: false, b: false, c: false });
+                    const last = o.job === "arrived";
+                    vExpert.innerHTML = `
+    <button class="back" id="eback">→ بازگشت به فهرست کارها</button>
+    <div class="eyebrow num">سفارش ${faDigits(o.id)}</div>
+    <h1 class="screen-title">${o.partName}${o.qty > 1 ? " × " + fa(o.qty) : ""}</h1>
+    <div class="stack">
+      <div class="card"><ol class="timeline">${JOB.map((j, n) => `<li class="${n < i || o.job === "done" ? "done" : n === i ? "now" : ""}"><span class="dot"></span><div><div class="t">${j.t}</div></div></li>`).join("")}</ol></div>
+      <div class="card stack">
+        <div class="section-t" style="margin:0">تعمیرکار</div>
+        <div class="kv"><span>نام</span><span>${esc(o.tech)}</span></div>
+        <div class="kv"><span>موبایل</span><span><span class="num">${o.mobile}</span> <button class="copy" data-copy="${o.mobile}">کپی</button></span></div>
+        <div class="section-t">ارسال شود به</div>
+        <div>${esc(o.city)}، ${esc(o.address)}</div>
+        ${o.landmark ? `<div class="hint">نشانی کمکی: ${esc(o.landmark)}</div>` : ""}
+        ${o.note ? `<div class="section-t">شرح خرابی</div><div>${esc(o.note)}</div>` : ""}
+      </div>
+      <div class="card stack">
+        <div class="section-t" style="margin:0">قطعه و نکات نصب</div>
+        <div class="kv"><span>${o.partName}</span><span class="code">${o.code}</span></div>
+        <ul class="tips">${(TIPS[o.partId] || TIPS_DEFAULT).map((t) => `<li>${t}</li>`).join("")}</ul>
+      </div>
+      ${
+          last
+              ? `<div class="card">
+        <div class="section-t" style="margin:0 0 4px">چک‌لیست پایان کار</div>
+        <label class="check"><input type="checkbox" data-c="a" ${checks.a ? "checked" : ""}>قطعه به تعمیرکار تحویل شد</label>
+        <label class="check"><input type="checkbox" data-c="b" ${checks.b ? "checked" : ""}>نصب کامل شد</label>
+        <label class="check"><input type="checkbox" data-c="c" ${checks.c ? "checked" : ""}>دستگاه روشن و تست شد</label>
+        <div class="field" style="margin-top:8px"><label for="erep">گزارش کوتاه</label><textarea id="erep" placeholder="مثلاً برد تعویض شد، خطا برطرف شد">${esc(o.report || "")}</textarea></div>
+      </div>`
+              : ""
+      }
+      ${cur && cur.btn ? `<button class="btn primary" id="enext" ${last && !(checks.a && checks.b && checks.c) ? "disabled" : ""}>${cur.btn}</button>` : ""}
+      ${o.job === "done" ? `<div class="notice ok">کار ثبت شد. ${toman(earn(o))} به درآمد شما اضافه شد.</div>` : ""}
+      <div class="kv"><span>سهم شما از این کار</span><span class="earn num">${toman(earn(o))}</span></div>
+    </div>`;
+                    document.getElementById("eback").onclick = () => {
+                        E.open = null;
+                        renderExpert();
+                    };
+                    vExpert.querySelectorAll("[data-copy]").forEach(
+                        (b) =>
+                            (b.onclick = () =>
+                                navigator.clipboard
+                                    ?.writeText(b.dataset.copy)
+                                    .then(
+                                        () => toast("شماره کپی شد"),
+                                        () =>
+                                            toast(
+                                                "کپی نشد، شماره را دستی انتخاب کنید",
+                                            ),
+                                    )),
+                    );
+                    vExpert.querySelectorAll("[data-c]").forEach(
+                        (c) =>
+                            (c.onchange = () => {
+                                checks[c.dataset.c] = c.checked;
+                                const b = document.getElementById("enext");
+                                if (b)
+                                    b.disabled = !(
+                                        checks.a &&
+                                        checks.b &&
+                                        checks.c
+                                    );
+                            }),
+                    );
+                    const rep = document.getElementById("erep");
+                    if (rep)
+                        rep.oninput = () => {
+                            o.report = rep.value.trim();
+                        };
+                    const nx = document.getElementById("enext");
+                    if (nx)
+                        nx.onclick = () => {
+                            if (last) {
+                                o.report =
+                                    rep.value.trim() || "نصب و تست انجام شد.";
+                            }
+                            advanceJob(o);
+                            toast(jobT(o));
+                            if (o.job === "done") {
+                                E.tab = "done";
+                            }
+                            expertJob(o);
+                            window.scrollTo(0, 0);
+                        };
+                }
+
+                document.documentElement.setAttribute("dir", "rtl");
+                document.documentElement.setAttribute("lang", "fa");
+                if (location.hash === "#admin") show("admin");
+                else if (location.hash === "#expert") show("expert");
+                else renderApp();
+            })();
+        </script>
+    </body>
+</html>
