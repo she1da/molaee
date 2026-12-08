@@ -3,16 +3,23 @@
 import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState, type ReactNode } from "react";
 import { getApi } from "@/lib/api/browser";
-import { queryKeys } from "@/lib/api/hooks";
+import { ORDER_ACTION_KEY, queryKeys } from "@/lib/api/hooks";
 import { subscribeToChanges } from "@/lib/api/sync";
 import { usePreference } from "@/lib/use-preference";
 
-/** Refetch orders whenever any tab (including this one) writes to the store. */
+/**
+ * Refetch orders whenever any tab (including this one) writes to the store. While this
+ * tab has actions in flight, their own `onSettled` refetches instead, so an intermediate
+ * state never overwrites an optimistic one.
+ */
 function LiveSync() {
   const queryClient = useQueryClient();
   useEffect(
     () =>
-      subscribeToChanges(() => void queryClient.invalidateQueries({ queryKey: queryKeys.orders })),
+      subscribeToChanges(() => {
+        if (queryClient.isMutating({ mutationKey: ORDER_ACTION_KEY }) > 0) return;
+        void queryClient.invalidateQueries({ queryKey: queryKeys.orders });
+      }),
     [queryClient],
   );
   return null;

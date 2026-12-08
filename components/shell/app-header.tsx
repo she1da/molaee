@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { ResetDemoButton, SimulateSwitch } from "./demo-controls";
+import { ResetDemoButton } from "./demo-controls";
 import { RoleNav, RoleNavFallback } from "./role-nav";
 import { ThemeToggle } from "./theme";
 
@@ -31,9 +31,6 @@ export function AppHeader() {
           </Suspense>
         </div>
         <div className="ml-auto flex items-center gap-1">
-          <div className="mr-2 hidden sm:block">
-            <SimulateSwitch />
-          </div>
           <ThemeToggle />
           <ResetDemoButton />
         </div>

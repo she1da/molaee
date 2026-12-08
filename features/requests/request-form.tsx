@@ -37,6 +37,15 @@ const STEPS = [
   { title: "Check and send", fields: [] },
 ] as const satisfies readonly { title: string; fields: readonly FieldPath<NewOrder>[] }[];
 
+/** The shared request schema, plus this part's stock limit. */
+function schemaFor(part: Part) {
+  return newOrderSchema.extend({
+    quantity: newOrderSchema.shape.quantity.refine((q) => q <= part.stock, {
+      message: `Only ${part.stock} in stock`,
+    }),
+  });
+}
+
 export function RequestForm({ part }: { part: Part }) {
   const router = useRouter();
   const createOrder = useCreateOrder();
@@ -54,7 +63,7 @@ export function RequestForm({ part }: { part: Part }) {
     delivery: part.requiresExpert ? "expert" : "runner",
     note: "",
   };
-  const form = useForm<NewOrder>({ resolver: zodResolver(newOrderSchema), defaultValues });
+  const form = useForm<NewOrder>({ resolver: zodResolver(schemaFor(part)), defaultValues });
   const { register, control, handleSubmit, trigger, setValue, formState } = form;
   const errors = formState.errors;
   const values: NewOrder = { ...defaultValues, ...useWatch({ control }) };
@@ -105,7 +114,19 @@ export function RequestForm({ part }: { part: Part }) {
   }
 
   return (
-    <form onSubmit={(event) => void handleSubmit(onValid)(event)} noValidate className="flex flex-col gap-5">
+    <form
+      onSubmit={(event) => {
+        // Enter in a field on an earlier step means "continue", never "send".
+        if (!isReview) {
+          event.preventDefault();
+          void next();
+          return;
+        }
+        void handleSubmit(onValid)(event);
+      }}
+      noValidate
+      className="flex flex-col gap-5"
+    >
       <StepIndicator step={step} />
 
       <h2 ref={headingRef} tabIndex={-1} className="text-lg font-semibold outline-none">
@@ -157,10 +178,7 @@ export function RequestForm({ part }: { part: Part }) {
                 inputMode="numeric"
                 min={1}
                 max={Math.min(part.stock, MAX_QUANTITY)}
-                {...register("quantity", {
-                  valueAsNumber: true,
-                  validate: (q) => q <= part.stock || `Only ${part.stock} in stock`,
-                })}
+                {...register("quantity", { valueAsNumber: true })}
               />
             )}
           </Field>
@@ -312,12 +330,20 @@ export function RequestForm({ part }: { part: Part }) {
           <span />
         )}
         {isReview ? (
-          <Button type="submit" variant="accent" size="lg" disabled={createOrder.isPending}>
+          // Distinct keys stop React reusing the Continue button as the submit button
+          // mid-click, which would send the form from the last step.
+          <Button
+            key="send"
+            type="submit"
+            variant="accent"
+            size="lg"
+            disabled={createOrder.isPending}
+          >
             <Send aria-hidden />
             {createOrder.isPending ? "Sending…" : "Send request"}
           </Button>
         ) : (
-          <Button size="lg" onClick={next}>
+          <Button key="continue" size="lg" onClick={() => void next()}>
             Continue
             <ArrowRight aria-hidden />
           </Button>

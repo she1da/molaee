@@ -1,7 +1,7 @@
 "use client";
 
 import { RadioGroup } from "radix-ui";
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 export interface Choice<T extends string> {
@@ -28,6 +28,7 @@ export function ChoiceCards<T extends string>({
   className,
   ...aria
 }: ChoiceCardsProps<T>) {
+  const baseId = useId();
   return (
     <RadioGroup.Root
       value={value}
@@ -39,6 +40,14 @@ export function ChoiceCards<T extends string>({
         <RadioGroup.Item
           key={choice.value}
           value={choice.value}
+          // The title names the option; the description and aside are read as its description.
+          aria-labelledby={`${baseId}-${choice.value}-title`}
+          aria-describedby={[
+            choice.aside != null ? `${baseId}-${choice.value}-aside` : null,
+            `${baseId}-${choice.value}-desc`,
+          ]
+            .filter(Boolean)
+            .join(" ")}
           className={cn(
             "group flex w-full items-start gap-3 rounded-xl border border-line-strong bg-surface p-4 text-left transition-colors",
             "hover:bg-surface-2 data-[state=checked]:border-primary data-[state=checked]:ring-2 data-[state=checked]:ring-primary/25",
@@ -52,10 +61,14 @@ export function ChoiceCards<T extends string>({
           </span>
           <span className="flex min-w-0 flex-1 flex-col gap-0.5">
             <span className="flex flex-wrap items-center justify-between gap-2 font-medium">
-              {choice.title}
-              {choice.aside}
+              <span id={`${baseId}-${choice.value}-title`}>{choice.title}</span>
+              {choice.aside != null && (
+                <span id={`${baseId}-${choice.value}-aside`}>{choice.aside}</span>
+              )}
             </span>
-            {choice.description && <span className="text-sm text-muted">{choice.description}</span>}
+            <span id={`${baseId}-${choice.value}-desc`} className="text-sm text-muted">
+              {choice.description}
+            </span>
           </span>
         </RadioGroup.Item>
       ))}

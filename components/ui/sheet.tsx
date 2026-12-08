@@ -3,6 +3,7 @@
 import { X } from "lucide-react";
 import { Dialog } from "radix-ui";
 import type { ReactNode } from "react";
+import { useReturnFocus } from "@/lib/use-return-focus";
 import { cn } from "@/lib/utils";
 
 interface SheetProps {
@@ -16,11 +17,13 @@ interface SheetProps {
 
 /** A side panel on wide screens, a bottom sheet on phones. Focus is trapped while open. */
 export function Sheet({ open, onOpenChange, title, description, children, className }: SheetProps) {
+  const returnFocus = useReturnFocus();
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-40 bg-black/40" />
         <Dialog.Content
+          {...returnFocus}
           className={cn(
             "fixed z-50 flex flex-col overflow-hidden bg-surface shadow-2xl",
             "inset-x-0 bottom-0 max-h-[90dvh] rounded-t-2xl",
