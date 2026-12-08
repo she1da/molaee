@@ -35,7 +35,7 @@ export function renderWithQuery(ui: ReactElement, options?: RenderOptions) {
 
 export const stored = () =>
   JSON.parse(window.localStorage.getItem("partrunner:db:v1") ?? "null") as {
-    orders: { id: string; status: string; partId: string; requestedBy: string }[];
+    orders: { id: string; status: string; partId: string; requestedBy: string; runner?: string }[];
   } | null;
 
 export { vi };

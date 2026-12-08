@@ -1,39 +1,43 @@
-import { EXPERT_STAGE_LABEL } from "@/lib/domain/labels";
 import type { OrderStatus } from "@/lib/domain/schemas";
 
-export type Role = "Technician" | "Dispatcher" | "Field expert";
+export type Role = "Mechanic" | "Parts desk" | "Parts runner";
 
 export const LOCATION = "Line 3 · Assembly, Robot cell A";
 
-/** One machine-down request, start to finish, as the three roles live it. */
+/** One stopped-line request, start to finish, as the three people involved live it. */
 export const INCIDENT: { minute: number; role: Role; status: OrderStatus; log: string }[] = [
   {
     minute: 0,
-    role: "Technician",
+    role: "Mechanic",
     status: "requested",
-    log: "Alex requests a servo drive for Robot cell A",
+    log: "Alex asks for a proximity sensor for Robot cell A",
   },
   {
     minute: 2,
-    role: "Dispatcher",
+    role: "Parts desk",
     status: "approved",
-    log: "Dispatcher approves it, top of the board",
+    log: "The parts desk approves it: top of the board",
   },
-  { minute: 3, role: "Field expert", status: "picking", log: "Lena Vogt accepts the job" },
-  { minute: 11, role: "Field expert", status: "in_transit", log: EXPERT_STAGE_LABEL.picked_up },
-  { minute: 20, role: "Field expert", status: "in_transit", log: EXPERT_STAGE_LABEL.on_site },
+  { minute: 4, role: "Parts desk", status: "picking", log: "Picked from the shelf" },
   {
-    minute: 28,
-    role: "Technician",
+    minute: 6,
+    role: "Parts runner",
+    status: "in_transit",
+    log: "Jonas grabs it and runs to Line 3",
+  },
+  { minute: 11, role: "Parts runner", status: "delivered", log: "Handed to Alex at Robot cell A" },
+  {
+    minute: 18,
+    role: "Mechanic",
     status: "delivered",
-    log: "Installed. Line 3 is running again",
+    log: "Alex fits the sensor. Line 3 rolls again",
   },
 ];
 
 export const DOWNTIME_MINUTES = INCIDENT.at(-1)!.minute;
 
 /** How many real milliseconds one minute of downtime takes to play. */
-export const MS_PER_MINUTE = 400;
+export const MS_PER_MINUTE = 550;
 
 /** Index of the last step that has happened by `minute`. */
 export function stepAt(minute: number) {
@@ -44,10 +48,17 @@ export function stepAt(minute: number) {
   return index;
 }
 
-/** "07:05" style clock for elapsed downtime, given in minutes (fractions allowed). */
+export type RunnerPose = "away" | "running" | "arrived";
+
+/** Where the runner is in the drawing at a given step. */
+export function runnerAt(index: number, finished: boolean): RunnerPose {
+  if (finished) return "arrived";
+  const status = INCIDENT[index]?.status;
+  if (status === "in_transit") return "running";
+  return status === "delivered" ? "arrived" : "away";
+}
+
+/** Whole minutes of downtime, the way people on the floor talk about it. */
 export function formatDowntime(minutes: number) {
-  const total = Math.max(0, Math.round(minutes * 60));
-  const mm = String(Math.floor(total / 60)).padStart(2, "0");
-  const ss = String(total % 60).padStart(2, "0");
-  return `${mm}:${ss}`;
+  return `${Math.max(0, Math.floor(minutes))} min`;
 }

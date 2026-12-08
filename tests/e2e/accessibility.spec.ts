@@ -12,15 +12,17 @@ const ROUTES: { path: string; ready: (page: Page) => Promise<void> }[] = [
   { path: "/requests/PR-1004", ready: (p) => expect(p.getByText("Progress")).toBeVisible() },
   { path: "/dispatch", ready: (p) => expect(p.getByRole("table")).toBeVisible() },
   { path: "/expert", ready: (p) => expect(p.getByText("My active jobs")).toBeVisible() },
+  { path: "/runner", ready: (p) => expect(p.getByText("Ready to collect")).toBeVisible() },
 ];
 
-/** Scroll the homepage so every section reveals, play stop-the-line to the end, let motion finish. */
+/** Scroll the homepage so every doodle draws, play stop-the-line to the end, let motion finish. */
 async function homeSettled(page: Page) {
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  for (const section of await page.locator("main section, main [data-reveal]").all()) {
+  for (const section of await page.locator("main section, main footer").all()) {
     await section.scrollIntoViewIfNeeded();
   }
-  await expect(page.locator("[data-reveal]:not([data-revealed])")).toHaveCount(0);
+  await page.locator("main footer").scrollIntoViewIfNeeded();
+  await page.mouse.move(0, 0);
   const stop = page.getByRole("button", { name: "Stop the machine" });
   expect(await seriousViolations(page)).toEqual([]);
   await stop.click();
@@ -105,7 +107,7 @@ test("stop-the-line plays one request to the end and credits the author", async 
   await expect(page.getByText("Running again", { exact: true })).toBeVisible({ timeout: 15_000 });
   await expect(page.getByText(/^Built by Sheyda Ahmadipour\./)).toBeVisible();
   await expect(page.locator("[aria-labelledby=stop-heading] [aria-live=polite]")).toHaveText(
-    /Line 3 is running again after 28 minutes/,
+    /Line 3 is running again after 18 minutes/,
   );
   await page.getByRole("button", { name: "Stop it again" }).click();
   await expect(page.getByText("Stopped", { exact: true })).toBeVisible();

@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { openOnBoard, requestPart, waitForStored } from "./helpers";
 
 test("a stopped machine gets its part installed by an expert @mobile", async ({ page }) => {
-  // Technician: request a part that needs an expert.
+  // Mechanic: request a part that needs an expert.
   const id = await requestPart(page, {
     partId: "hydraulic-pump-16cc",
     line: "Line 4 · Packaging",
@@ -10,7 +10,7 @@ test("a stopped machine gets its part installed by an expert @mobile", async ({ 
   });
   await expect(page.getByText("Waiting for approval").first()).toBeVisible();
 
-  // Dispatcher: approve and assign a qualified expert.
+  // Parts desk: approve and assign a qualified expert.
   await openOnBoard(page, id, /Gear pump 16 cc\/rev/);
   const panel = page.getByRole("dialog", { name: new RegExp(id) });
   await panel.getByRole("button", { name: "Approve request" }).click();
@@ -31,7 +31,7 @@ test("a stopped machine gets its part installed by an expert @mobile", async ({ 
   await expect(page.getByText("No active job")).toBeVisible();
   await waitForStored(page, id, "delivered");
 
-  // Technician: the request shows as delivered with a full history.
+  // Mechanic: the request shows as delivered with a full history.
   await page.goto(`/requests/${id}`);
   await expect(page.getByText("Delivered").first()).toBeVisible();
   await expect(page.getByText("Installed and handed over")).toBeVisible();
@@ -60,7 +60,36 @@ test("a runner delivers a planned part", async ({ page }) => {
   await expect(page.getByText("Runner: Felix Braun")).toBeVisible();
 });
 
-test("the dispatcher can cancel with a reason, and the technician sees it", async ({ page }) => {
+test("a parts runner collects a part on their own screen and hands it over @mobile", async ({
+  page,
+}) => {
+  const id = await requestPart(page, {
+    partId: "prox-sensor-m12",
+    line: "Line 3 · Assembly",
+    station: "Robot cell A",
+    urgency: "Machine down",
+  });
+
+  // Parts desk: approve and start picking; the runner takes it from there.
+  await openOnBoard(page, id, /Inductive proximity sensor M12/);
+  const panel = page.getByRole("dialog", { name: new RegExp(id) });
+  await panel.getByRole("button", { name: "Approve request" }).click();
+  await panel.getByRole("button", { name: "Start picking" }).click();
+  await waitForStored(page, id, "picking");
+
+  // Parts runner.
+  await page.goto("/runner");
+  await page.getByLabel("Working as").selectOption("Mira Hoffmann");
+  await page.getByRole("button", { name: new RegExp(`Collect it: .*${id}`) }).click();
+  await page.getByRole("button", { name: new RegExp(`Mark delivered: .*${id}`) }).click();
+  await waitForStored(page, id, "delivered");
+
+  // Mechanic.
+  await page.goto(`/requests/${id}`);
+  await expect(page.getByText("Runner: Mira Hoffmann")).toBeVisible();
+});
+
+test("the parts desk can cancel with a reason, and the mechanic sees it", async ({ page }) => {
   const id = await requestPart(page, {
     partId: "contactor-32a",
     line: "Line 1 · Stamping",

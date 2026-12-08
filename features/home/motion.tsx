@@ -1,16 +1,9 @@
 "use client";
 
-import {
-  useEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-  type ElementType,
-  type ReactNode,
-} from "react";
+import { useEffect, useRef, useState } from "react";
 
 /** Calls `onVisible` once, the first time the element scrolls into view. */
-function useOnceVisible<T extends Element>(onVisible: () => void) {
+export function useOnceVisible<T extends Element>(onVisible: () => void) {
   const ref = useRef<T>(null);
   const callback = useRef(onVisible);
   useEffect(() => {
@@ -40,33 +33,6 @@ function useOnceVisible<T extends Element>(onVisible: () => void) {
 
 const prefersReducedMotion = () =>
   typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-/** Fades and lifts its content in when scrolled into view. Styling lives in globals.css. */
-export function Reveal({
-  children,
-  delay = 0,
-  className,
-  as: Tag = "div",
-}: {
-  children: ReactNode;
-  delay?: number;
-  className?: string;
-  as?: ElementType;
-}) {
-  const [revealed, setRevealed] = useState(false);
-  const ref = useOnceVisible<HTMLElement>(() => setRevealed(true));
-  return (
-    <Tag
-      ref={ref}
-      data-reveal=""
-      data-revealed={revealed ? "" : undefined}
-      className={className}
-      style={{ "--reveal-delay": `${delay}ms` } as CSSProperties}
-    >
-      {children}
-    </Tag>
-  );
-}
 
 const easeOut = (t: number) => 1 - (1 - t) ** 3;
 

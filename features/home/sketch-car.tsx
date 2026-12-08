@@ -1,16 +1,16 @@
-import { Caveat } from "next/font/google";
 import { useId } from "react";
 import { cn } from "@/lib/utils";
-
-const hand = Caveat({ subsets: ["latin"], weight: ["600", "700"] });
+import type { RunnerPose } from "./incident";
 
 export type CarState = "running" | "down" | "restored";
 
-const CAPTION: Record<CarState, string> = {
-  running: "Line 3 builds little red cars.",
-  down: "clunk! The robot's servo drive failed.",
-  restored: "vroom! Off the line again.",
-};
+function caption(state: CarState, runner: RunnerPose) {
+  if (state === "running") return "Line 3 builds little red cars.";
+  if (state === "restored") return "vroom! Off the line again.";
+  if (runner === "running") return "Here comes Jonas with the part!";
+  if (runner === "arrived") return "Got it! Alex is fitting it now.";
+  return "clunk! A robot sensor failed.";
+}
 
 const INK = "var(--ink)";
 const RED = "#e2483a";
@@ -70,18 +70,112 @@ function Puff({ x, y, r, delay }: { x: number; y: number; r: number; delay: numb
   );
 }
 
+const CARDBOARD = "#d9a35b";
+const CAP = "#3d6fd1";
+
+/** Alex, the mechanic: waits by the car, wonders, then cheers. */
+function Mechanic({ state, runner }: { state: CarState; runner: RunnerPose }) {
+  const cheering = state === "restored";
+  const wondering = state === "down" && runner === "away";
+  return (
+    <g transform="translate(392 0)">
+      <circle cx={0} cy={112} r={9} {...line} fill="var(--surface)" strokeWidth={3} />
+      <path
+        d="M-10 108 C-7 99 7 99 10 108 L17 109 Z"
+        fill={CAP}
+        stroke={INK}
+        strokeWidth={2.5}
+        strokeLinejoin="round"
+      />
+      <path d="M0 121 L0 150 M0 150 L-8 176 M0 150 L8 176" {...line} strokeWidth={3} />
+      {cheering ? (
+        <path
+          d="M0 128 L-13 108 M0 128 L13 108 M13 108 L18 96 M15 93 C17 90 22 91 21 95"
+          {...line}
+          strokeWidth={3}
+        />
+      ) : (
+        <path
+          d="M0 128 L-12 142 M0 128 L-14 132 M-14 132 L-24 124 M-27 121 C-29 118 -24 116 -22 119"
+          {...line}
+          strokeWidth={3}
+        />
+      )}
+      {wondering && (
+        <text x={10} y={98} className="font-hand" fontSize={28} fontWeight={700} fill={INK}>
+          ?
+        </text>
+      )}
+    </g>
+  );
+}
+
+/** Jonas, the parts runner: sprints in with the box, then celebrates. */
+function Runner({ pose, cheering }: { pose: RunnerPose; cheering: boolean }) {
+  return (
+    <g
+      data-runner={pose}
+      className={cn(pose === "running" && "transition-transform duration-[2600ms] ease-linear")}
+      style={{
+        transform: pose === "away" ? "translateX(-70px)" : "translateX(350px)",
+        opacity: pose === "away" ? 0 : 1,
+      }}
+    >
+      <circle cx={4} cy={114} r={8} {...line} fill="var(--surface)" strokeWidth={3} />
+      <path d="M2 122 L-3 150" {...line} strokeWidth={3} />
+      {pose === "running" ? (
+        <>
+          <path
+            {...line}
+            className="leg-a sketch-line"
+            d="M-3 150 L-14 166 L-22 164 M-3 150 L8 162 L6 178"
+            strokeWidth={3}
+          />
+          <path
+            {...line}
+            className="leg-b sketch-line"
+            d="M-3 150 L4 164 L-2 178 M-3 150 L-16 160 L-24 154"
+            strokeWidth={3}
+          />
+          <path d="M-6 172 L-20 172 M-10 180 L-26 180" {...line} strokeWidth={2} />
+        </>
+      ) : (
+        <path d="M-3 150 L-9 178 M-3 150 L4 178" {...line} strokeWidth={3} />
+      )}
+      {cheering ? (
+        <path d="M0 128 L-12 108 M0 128 L12 108" {...line} strokeWidth={3} />
+      ) : (
+        <>
+          <path d="M0 128 L14 132" {...line} strokeWidth={3} />
+          <rect
+            x={12}
+            y={118}
+            width={18}
+            height={15}
+            rx={2}
+            fill={CARDBOARD}
+            stroke={INK}
+            strokeWidth={2.5}
+          />
+          <path d="M21 118 L21 133" stroke={INK} strokeWidth={1.5} />
+        </>
+      )}
+    </g>
+  );
+}
+
 /**
  * A little hand-drawn car standing in for the line: it rolls while the line runs, breaks
  * down when the visitor stops it, and drives off once the part is installed. Decorative:
  * the state is also in the status pill and the caption.
  */
-export function SketchCar({ state }: { state: CarState }) {
+export function SketchCar({ state, runner }: { state: CarState; runner: RunnerPose }) {
   const id = useId().replace(/:/g, "");
   const down = state === "down";
 
   return (
     <figure className="flex flex-col items-center gap-1" data-car-state={state}>
-      <svg viewBox="0 0 360 200" aria-hidden className="w-full max-w-md overflow-visible">
+      <svg viewBox="-10 60 440 135" aria-hidden className="w-full max-w-lg overflow-visible">
         <defs>
           <filter id={`${id}-wobble`}>
             <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves={2} seed={7} />
@@ -100,7 +194,7 @@ export function SketchCar({ state }: { state: CarState }) {
 
         <g filter={`url(#${id}-wobble)`}>
           {/* Road */}
-          <path d="M8 176 C70 171 130 180 196 175 S310 171 352 176" {...line} strokeWidth={3} />
+          <path d="M-4 176 C70 171 130 180 196 175 S330 171 424 176" {...line} strokeWidth={3} />
 
           {/* Speed lines while it rolls */}
           <g className={cn("transition-opacity duration-500", down && "opacity-0")}>
@@ -157,16 +251,18 @@ export function SketchCar({ state }: { state: CarState }) {
               strokeWidth={3}
             />
           </g>
+
+          <Mechanic state={state} runner={runner} />
+          <Runner pose={runner} cheering={state === "restored"} />
         </g>
       </svg>
       <figcaption
         className={cn(
-          hand.className,
-          "text-center text-2xl font-semibold text-pretty sm:text-3xl",
+          "text-center font-hand text-3xl font-bold text-pretty sm:text-4xl",
           down && "text-danger",
         )}
       >
-        {CAPTION[state]}
+        {caption(state, runner)}
       </figcaption>
     </figure>
   );

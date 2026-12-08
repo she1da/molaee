@@ -13,7 +13,7 @@ const TABS = [
 function Tabs({ activeHref }: { activeHref?: string }) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-3 border-b border-line">
-      <nav aria-label="Technician">
+      <nav aria-label="Mechanic">
         <ul className="-mb-px flex gap-6">
           {TABS.map((tab) => {
             const active = tab.href === activeHref;

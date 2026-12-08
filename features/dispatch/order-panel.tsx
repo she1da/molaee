@@ -21,7 +21,7 @@ import { formatEuro } from "@/lib/utils";
 import { OrderTimeline } from "@/features/requests/order-timeline";
 import { whereLabel } from "./order-table";
 
-/** Details and the actions the dispatcher may take on one order. */
+/** Details and the actions the parts desk may take on one order. */
 export function OrderPanel({ order }: { order: Order }) {
   const actions = availableActions(order);
   const mutation = useOrderAction(order.id);
@@ -207,7 +207,7 @@ function CancelButton({ id, onCancel }: { id: string; onCancel: (reason: string)
           if (!next) setReason("");
         }}
         title={`Cancel ${id}?`}
-        description="The technician sees the reason on their request. This can't be undone."
+        description="The mechanic sees the reason on their request. This can't be undone."
         confirmLabel="Cancel request"
         confirmDisabled={!reason.trim()}
         onConfirm={() => onCancel(reason)}

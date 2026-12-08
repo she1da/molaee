@@ -72,7 +72,7 @@ describe("RequestForm", () => {
     await user.selectOptions(screen.getByLabelText("Station"), "Press 2");
     await user.click(screen.getByRole("button", { name: "Continue" }));
     await user.click(await screen.findByRole("radio", { name: /Planned/ }));
-    await user.type(screen.getByLabelText(/Note for the dispatcher/), "Leaking at the rod seal");
+    await user.type(screen.getByLabelText(/Note for the parts desk/), "Leaking at the rod seal");
     await user.click(screen.getByRole("button", { name: "Continue" }));
     await user.click(await screen.findByRole("button", { name: "Continue" }));
 

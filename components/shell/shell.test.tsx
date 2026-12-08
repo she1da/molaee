@@ -25,14 +25,11 @@ describe("ThemeToggle", () => {
 });
 
 describe("RoleNav", () => {
-  it("marks the technician role current on request pages", () => {
+  it("marks the mechanic role current on request pages", () => {
     navigationState.pathname = "/requests/PR-1010";
     render(<RoleNav />);
-    expect(screen.getByRole("link", { name: "Technician" })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
-    expect(screen.getByRole("link", { name: "Dispatcher" })).not.toHaveAttribute("aria-current");
+    expect(screen.getByRole("link", { name: "Mechanic" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Parts desk" })).not.toHaveAttribute("aria-current");
     navigationState.pathname = "/";
   });
 });

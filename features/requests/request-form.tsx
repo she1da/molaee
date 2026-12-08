@@ -209,7 +209,7 @@ export function RequestForm({ part }: { part: Part }) {
                       </span>
                     ),
                     description:
-                      "Production has stopped. Goes to the top of the dispatcher's board.",
+                      "Production has stopped. Goes to the top of the parts desk's board.",
                   },
                   {
                     value: "planned",
@@ -226,7 +226,7 @@ export function RequestForm({ part }: { part: Part }) {
             )}
           />
           <Field
-            label="Note for the dispatcher (optional)"
+            label="Note for the parts desk (optional)"
             error={errors.note?.message}
             hint={`What failed, or anything the runner should know. Up to ${MAX_NOTE_LENGTH} characters.`}
           >

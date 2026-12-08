@@ -3,7 +3,7 @@ import { PARTS } from "@/lib/catalog/data";
 import { PartCatalog } from "./part-catalog";
 
 const meta: Meta<typeof PartCatalog> = {
-  title: "Technician/Part catalog",
+  title: "Mechanic/Part catalog",
   component: PartCatalog,
 };
 export default meta;

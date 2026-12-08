@@ -108,7 +108,7 @@ export function ExpertJobs() {
         </h2>
         {open.length === 0 ? (
           <EmptyState icon={ClipboardCheck} title="Nothing waiting">
-            New jobs appear here as soon as the dispatcher approves a request that needs an expert.
+            New jobs appear here as soon as the parts desk approves a request that needs an expert.
           </EmptyState>
         ) : (
           <ul className="flex flex-col gap-2">

@@ -74,7 +74,7 @@ export function RequestDetail({ params }: { params: Promise<{ requestId: string 
           <div>
             <p className="font-semibold">Request sent</p>
             <p className="text-sm">
-              The dispatcher sees it now
+              The parts desk sees it now
               {order.urgency === "machine_down" ? ", at the top of the board" : ""}. This page
               updates by itself.
             </p>

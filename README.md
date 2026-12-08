@@ -2,22 +2,23 @@
 
 **Get the right spare part to a stopped machine, fast.**
 
-Partrunner is a shopfloor app for three people who all need the same request to move: the **technician** at the stopped machine, the **dispatcher** at the parts crib, and the **field expert** who installs parts that need a specialist. Each role gets its own screen. There is no login, the data stays in your browser, and every change shows up in every open tab within a second.
+Partrunner is a car plant app for the four people who all need the same request to move: the **mechanic** at the stopped machine, the **parts desk** that approves and picks the part, the **parts runner** who brings it, and the **field expert** who fits parts that need a specialist. Each role gets its own screen. There is no login, the data stays in your browser, and every change shows up in every open tab within a second.
 
-**[Live demo →](https://molaee-i98r.vercel.app)** · Next.js 16 · React 19 · TypeScript · Tailwind CSS v4 · Radix UI · TanStack Query and Table · Vitest · Playwright · Storybook
+**[Live demo →](https://molaee.vercel.app)** · Next.js 16 · React 19 · TypeScript · Tailwind CSS v4 · Radix UI · TanStack Query and Table · Vitest · Playwright · Storybook
 
 ![Dispatch board with stopped machines on top](docs/screenshots/dispatch.png)
 
 ## Try it in two minutes
 
-1. Open **Technician** and pick the _Gear pump 16 cc/rev_. Choose _Line 4 · Packaging → Molder_ and _Machine down_. The expert option is already chosen because this part needs one.
-2. Open **Dispatcher** in a second tab. Your request is already at the top. Approve it and assign Lena Vogt.
+1. Open **Mechanic** and pick the _Gear pump 16 cc/rev_. Choose _Line 4 · Packaging → Molder_ and _Machine down_. The expert option is already chosen because this part needs one.
+2. Open **Parts desk** in a second tab. Your request is already at the top. Approve it and assign Lena Vogt.
 3. Open **Field expert**, working as Lena, and move the job through _collected → on site → complete_.
-4. Back on the technician's request, the timeline shows every step with its time.
+4. Back on the mechanic's request, the timeline shows every step with its time.
+5. Try **Runner** too: request a part with runner delivery, approve it and start picking on the parts desk, then collect it and mark it delivered as the runner.
 
-Switch on **Simulate activity** to watch other technicians' requests come in and move along by themselves.
+Switch on **Simulate activity** to watch other mechanics' requests come in and move along by themselves.
 
-| Technician: request flow                           | Field expert (dark)                         | Phone                                                    |
+| Mechanic: request flow                             | Field expert (dark)                         | Phone                                                    |
 | -------------------------------------------------- | ------------------------------------------- | -------------------------------------------------------- |
 | ![Request form](docs/screenshots/request-form.png) | ![Expert jobs](docs/screenshots/expert.png) | ![Mobile dispatch](docs/screenshots/mobile-dispatch.png) |
 
@@ -26,8 +27,8 @@ Switch on **Simulate activity** to watch other technicians' requests come in and
 - **Urgency drives the board.** A _Machine down_ request that nobody has approved yet is highlighted and pinned to the top, with the longest wait first. Sorting by any column is one click away, and one more click returns to priority order.
 - **Ask for what's on the part.** Search matches the part name, the part number printed on the old part, or the machine it came from.
 - **One question per step.** The request form asks _where_, _how urgent_ and _how it should arrive_, then shows a review before sending. Each step is checked before you can continue, and Enter never sends early.
-- **Safe defaults.** Parts that need a specialist preselect the field expert. Choosing a runner instead shows a warning. The dispatcher can only assign experts with the right skills.
-- **Only valid actions.** The dispatcher's panel shows only the actions the order's status allows. Cancelling asks for a reason, and the technician sees it.
+- **Safe defaults.** Parts that need a specialist preselect the field expert. Choosing a runner instead shows a warning. The parts desk can only assign experts with the right skills.
+- **Only valid actions.** The parts desk panel shows only the actions the order's status allows. Cancelling asks for a reason, and the mechanic sees it.
 
 ## Engineering decisions
 
@@ -75,6 +76,6 @@ pnpm lint              # ESLint + route types + tsc
 
 ## Origin
 
-Partrunner began as _Qate'eh-ras_, a Persian right-to-left prototype I built for appliance repair technicians ordering spare parts (see [`prototype/`](prototype)). This version moves the same workflow onto a factory floor and rebuilds it as a typed, tested, accessible product. The original spec and plan are in [`spec/`](spec/SPEC.md) and [`tasks/`](tasks).
+Partrunner began as _Qate'eh-ras_, a Persian right-to-left prototype I built for appliance repair technicians ordering spare parts (see [`prototype/`](prototype)). This version moves the same workflow into a car plant and rebuilds it as a typed, tested, accessible product. The original spec and plan are in [`spec/`](spec/SPEC.md) and [`tasks/`](tasks).
 
-**Next steps I'd take:** a real backend with authentication, Persian and right-to-left support (the prototype already has it), visual regression snapshots, and notifications for the technician when the part is on its way.
+**Next steps I'd take:** a real backend with authentication, Persian and right-to-left support (the prototype already has it), visual regression snapshots, and notifications for the mechanic when the part is on its way.

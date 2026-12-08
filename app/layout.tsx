@@ -11,7 +11,7 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 export const metadata: Metadata = {
   title: { default: "Partrunner: spare parts to the line", template: "%s · Partrunner" },
   description:
-    "A shopfloor app that gets spare parts to a stopped machine fast. Technicians request, dispatchers prioritise, field experts install.",
+    "A car plant app that gets spare parts to a stopped machine fast. Mechanics request, the parts desk prioritises, runners deliver and field experts fit the tricky ones.",
 };
 
 export const viewport: Viewport = {

@@ -4,7 +4,7 @@ import {
   ClipboardList,
   ExternalLink,
   FastForward,
-  HardHat,
+  Package,
   Power,
   RotateCcw,
   Wrench,
@@ -18,6 +18,7 @@ import {
   INCIDENT,
   LOCATION,
   MS_PER_MINUTE,
+  runnerAt,
   stepAt,
   type Role,
 } from "./incident";
@@ -27,9 +28,9 @@ import { SketchCar } from "./sketch-car";
 type Phase = "running" | "down" | "restored";
 
 const ROLE_ICON: Record<Role, typeof Wrench> = {
-  Technician: Wrench,
-  Dispatcher: ClipboardList,
-  "Field expert": HardHat,
+  Mechanic: Wrench,
+  "Parts desk": ClipboardList,
+  "Parts runner": Package,
 };
 
 const LINE_STATE: Record<Phase, { label: string; className: string }> = {
@@ -88,8 +89,8 @@ export function StopTheLine() {
     <section
       aria-labelledby="stop-heading"
       className={cn(
-        "relative overflow-hidden rounded-3xl border-2 bg-surface shadow-xl shadow-black/5 transition-colors duration-500",
-        phase === "down" ? "border-danger" : "border-line",
+        "sketch-box relative overflow-hidden bg-surface transition-colors duration-500",
+        phase === "down" && "border-danger",
       )}
     >
       <h2 id="stop-heading" className="sr-only">
@@ -97,7 +98,7 @@ export function StopTheLine() {
       </h2>
 
       {/* Machine */}
-      <div className="flex flex-col gap-4 border-b border-line bg-surface-2 p-5 sm:p-6">
+      <div className="paper flex flex-col gap-4 border-b-2 border-dashed border-line-strong bg-surface-2 p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="font-medium">{LOCATION}</p>
           <p
@@ -116,7 +117,7 @@ export function StopTheLine() {
             {machine.label}
           </p>
         </div>
-        <SketchCar state={phase} />
+        <SketchCar state={phase} runner={runnerAt(index, phase === "restored")} />
       </div>
 
       {/* Story */}
@@ -127,7 +128,7 @@ export function StopTheLine() {
             <p
               aria-hidden
               className={cn(
-                "font-mono text-5xl font-semibold tracking-tight tabular-nums sm:text-6xl",
+                "font-hand text-6xl leading-none font-bold tabular-nums sm:text-7xl",
                 phase === "down" && "text-danger",
               )}
             >
@@ -135,7 +136,7 @@ export function StopTheLine() {
             </p>
           </div>
           {phase !== "running" && (
-            <p className="inline-flex items-center gap-1.5 rounded-full bg-surface-2 px-3 py-1 text-sm font-medium ring-1 ring-line">
+            <p className="sketch-circle inline-flex items-center gap-1.5 bg-surface-2 px-3 py-1 text-sm font-medium">
               <RoleIcon aria-hidden className="size-4" />
               {step.role}
             </p>
@@ -145,8 +146,8 @@ export function StopTheLine() {
         <div className="min-h-64">
           {phase === "running" ? (
             <p className="text-lg text-pretty">
-              You&apos;re a technician on Line 3. Press the button: the robot cell stops, the car on
-              the line goes nowhere, and you watch one request get it rolling again.
+              You&apos;re Alex, a mechanic on Line 3. Press the button: a robot cell breaks, the car
+              on the line goes nowhere, and you watch one request get it rolling again.
             </p>
           ) : phase === "down" ? (
             <ol className="flex flex-col gap-2" aria-label="What happens next">
@@ -158,7 +159,7 @@ export function StopTheLine() {
                     i === index ? "bg-surface-2 font-medium" : "text-muted",
                   )}
                 >
-                  <span className="w-16 shrink-0 font-mono text-sm whitespace-nowrap">
+                  <span className="w-16 shrink-0 font-hand text-xl font-bold whitespace-nowrap">
                     +{s.minute} min
                   </span>
                   <span className="flex-1">{s.log}</span>
@@ -175,7 +176,7 @@ export function StopTheLine() {
           type="button"
           onClick={onPress}
           className={cn(
-            "inline-flex h-16 w-full items-center justify-center gap-3 rounded-2xl text-lg font-semibold transition-colors focus-visible:outline-offset-4 [&_svg]:size-6",
+            "sketch-box-alt inline-flex h-16 w-full items-center justify-center gap-3 text-lg font-semibold transition-colors focus-visible:outline-offset-4 [&_svg]:size-6",
             phase === "running" && "bg-danger text-white hover:brightness-110 dark:text-bg",
             phase === "down" && "bg-surface-2 text-ink ring-1 ring-line-strong hover:bg-line",
             phase === "restored" && "bg-primary text-primary-ink hover:bg-primary-hover",
@@ -213,12 +214,13 @@ function Signature() {
   return (
     <div className="flex flex-col gap-4 motion-safe:animate-[pr-rise_0.6s_ease-out]">
       <p className="text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
-        Back up in {DOWNTIME_MINUTES} minutes. Three people, one request, no phone calls.
+        Back up in {DOWNTIME_MINUTES} minutes. A mechanic, the parts desk and a runner. One request,
+        no phone calls.
       </p>
-      <div className="flex items-center gap-4 rounded-2xl bg-surface-2 p-4 ring-1 ring-line">
+      <div className="sketch-box-alt flex items-center gap-4 bg-surface-2 p-4">
         <span
           aria-hidden
-          className="grid size-14 shrink-0 place-items-center rounded-full bg-accent text-xl font-bold text-accent-ink"
+          className="sketch-circle grid size-14 shrink-0 place-items-center bg-accent font-hand text-3xl font-bold text-accent-ink"
         >
           {AUTHOR.initials}
         </span>

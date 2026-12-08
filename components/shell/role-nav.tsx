@@ -1,13 +1,14 @@
 "use client";
 
-import { ClipboardList, HardHat, Wrench } from "lucide-react";
+import { ClipboardList, HardHat, Package, Wrench } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 
 export const ROLES = [
-  { href: "/parts", label: "Technician", icon: Wrench, match: ["/parts", "/requests"] },
-  { href: "/dispatch", label: "Dispatcher", icon: ClipboardList, match: ["/dispatch"] },
+  { href: "/parts", label: "Mechanic", icon: Wrench, match: ["/parts", "/requests"] },
+  { href: "/dispatch", label: "Parts desk", icon: ClipboardList, match: ["/dispatch"] },
+  { href: "/runner", label: "Runner", icon: Package, match: ["/runner"] },
   { href: "/expert", label: "Field expert", icon: HardHat, match: ["/expert"] },
 ] as const;
 
@@ -22,11 +23,11 @@ function RoleLinks({ activeHref }: { activeHref?: string }) {
               href={href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex h-9 items-center justify-center gap-2 rounded-lg px-3 text-sm font-medium whitespace-nowrap text-muted transition-colors hover:text-ink",
+                "flex h-9 items-center justify-center gap-2 rounded-lg px-2 text-sm font-medium whitespace-nowrap text-muted transition-colors hover:text-ink sm:px-3",
                 active && "bg-surface text-ink shadow-sm ring-1 ring-line",
               )}
             >
-              <Icon aria-hidden className="size-4" />
+              <Icon aria-hidden className="size-4 max-sm:hidden" />
               {label}
             </Link>
           </li>
