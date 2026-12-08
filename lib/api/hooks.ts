@@ -5,6 +5,8 @@ import { applyAction, type OrderAction } from "@/lib/domain/order-machine";
 import type { NewOrder, Order } from "@/lib/domain/schemas";
 import { getApi } from "./browser";
 
+export const ORDER_ACTION_KEY = ["order-action"] as const;
+
 export const queryKeys = {
   orders: ["orders"] as const,
   order: (id: string) => ["orders", id] as const,
@@ -29,23 +31,24 @@ export function useCreateOrder() {
   });
 }
 
-interface ActionVariables {
-  id: string;
-  action: OrderAction;
-}
-
 /**
- * Applies an order action optimistically with the same state machine the API uses,
- * so the UI updates at once and rolls back if the server refuses.
+ * Applies an action to one order. The UI updates at once using the same state machine
+ * the API uses, and rolls back if the server refuses.
+ *
+ * Actions on the same order run one after another (`scope`), so a quick second click
+ * can't overtake the first save. Lists refetch only after the last pending action, so
+ * the screen never flickers back to an older state in between.
  */
-export function useOrderAction() {
+export function useOrderAction(orderId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, action }: ActionVariables) => getApi().updateOrder(id, action),
-    onMutate: async ({ id, action }) => {
+    mutationKey: ORDER_ACTION_KEY,
+    scope: { id: `order:${orderId}` },
+    mutationFn: (action: OrderAction) => getApi().updateOrder(orderId, action),
+    onMutate: async (action) => {
       await queryClient.cancelQueries({ queryKey: queryKeys.orders });
       const previousList = queryClient.getQueryData<Order[]>(queryKeys.orders);
-      const previousOrder = queryClient.getQueryData<Order>(queryKeys.order(id));
+      const previousOrder = queryClient.getQueryData<Order>(queryKeys.order(orderId));
 
       const optimistic = (order: Order) => {
         try {
@@ -57,18 +60,25 @@ export function useOrderAction() {
       if (previousList) {
         queryClient.setQueryData<Order[]>(
           queryKeys.orders,
-          previousList.map((o) => (o.id === id ? optimistic(o) : o)),
+          previousList.map((o) => (o.id === orderId ? optimistic(o) : o)),
         );
       }
-      if (previousOrder) queryClient.setQueryData(queryKeys.order(id), optimistic(previousOrder));
+      if (previousOrder) {
+        queryClient.setQueryData(queryKeys.order(orderId), optimistic(previousOrder));
+      }
       return { previousList, previousOrder };
     },
-    onError: (_error, { id }, context) => {
+    onError: (_error, _action, context) => {
       if (context?.previousList) queryClient.setQueryData(queryKeys.orders, context.previousList);
-      if (context?.previousOrder)
-        queryClient.setQueryData(queryKeys.order(id), context.previousOrder);
+      if (context?.previousOrder) {
+        queryClient.setQueryData(queryKeys.order(orderId), context.previousOrder);
+      }
     },
-    onSettled: () => queryClient.invalidateQueries({ queryKey: queryKeys.orders }),
+    onSettled: () => {
+      if (queryClient.isMutating({ mutationKey: ORDER_ACTION_KEY }) === 1) {
+        return queryClient.invalidateQueries({ queryKey: queryKeys.orders });
+      }
+    },
   });
 }
 

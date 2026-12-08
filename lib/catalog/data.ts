@@ -269,8 +269,15 @@ export const LINES: Line[] = [
   },
 ];
 
+/** The expert the field-expert view starts as. */
+export const DEFAULT_EXPERT: Expert = {
+  id: "exp-lena",
+  name: "Lena Vogt",
+  skills: ["hydraulics", "motion"],
+};
+
 export const EXPERTS: Expert[] = [
-  { id: "exp-lena", name: "Lena Vogt", skills: ["hydraulics", "motion"] },
+  DEFAULT_EXPERT,
   { id: "exp-tomasz", name: "Tomasz Nowak", skills: ["electrical", "sensors"] },
   { id: "exp-aylin", name: "Aylin Demir", skills: ["pneumatics", "motion", "sensors"] },
 ];
