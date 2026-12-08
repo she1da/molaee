@@ -1,0 +1,21 @@
+# Tasks: Partrunner V1
+
+- [ ] 1. Scaffold
+  - Acceptance: legacy demos are in `prototype/`; Next 16 + TS strict + Tailwind v4 + ESLint + Prettier + Vitest are in place; CI workflow added
+  - Verify: `pnpm lint && pnpm test && pnpm build`
+- [ ] 2. Domain model
+  - Acceptance: Zod schemas, the order state machine, expert job stages and the priority comparator exist, and their tests pass
+  - Verify: `pnpm test -- --coverage` (domain ≥ 90 %)
+- [ ] 3. Data layer
+  - Acceptance: seed data, the localStorage repository, a fake API with latency and failure injection, BroadcastChannel sync and query hooks are in place
+  - Verify: unit tests for the repository and API
+- [ ] 4. UI primitives + shell
+  - Acceptance: tokens, light/dark theme, Button, Badge/Pill, Card, Input, Select, Dialog/Sheet, EmptyState and Skeleton exist; header has the role switcher, theme toggle and reset; Storybook runs
+  - Verify: `pnpm build`, `pnpm build-storybook`
+- [ ] 5. Technician: catalog + part detail (T1, T2)
+- [ ] 6. Technician: request flow + my requests + timeline (T3, T4)
+- [ ] 7. Dispatcher: grid, KPIs, detail sheet actions (D1–D4)
+- [ ] 8. Field expert: jobs and stage progression (E1, E2)
+- [ ] 9. Live sync across tabs + simulate activity + reset (X1, X2)
+- [ ] 10. Playwright golden path, cross-tab test, axe on all routes (light and dark)
+- [ ] 11. README case study, ADRs, push to GitHub, Vercel setup notes
