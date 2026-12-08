@@ -72,9 +72,8 @@ export default function HomePage() {
         <MonitorSmartphone aria-hidden className="size-6 shrink-0 text-muted" />
         <p className="flex-1 text-sm">
           <strong className="font-semibold">Try it in two tabs.</strong> Open the dispatcher here
-          and the technician in another tab, or on your phone at the same address in the same
-          browser profile. Changes show up in both within a second. Switch on simulated activity to
-          watch the board fill up by itself.
+          and the technician in a second tab or window of this browser. Changes show up in both
+          within a second. Switch on simulated activity to watch the board fill up by itself.
         </p>
         <SimulateSwitch />
       </Card>

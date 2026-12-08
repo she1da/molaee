@@ -127,7 +127,7 @@ function OrderGrid({
               aria-pressed={active}
               onClick={() => setFilter("status", active ? "" : status)}
               className={cn(
-                "flex flex-col items-start gap-1 rounded-xl border border-line bg-surface px-3 py-2.5 text-left transition-colors hover:border-line-strong",
+                "flex flex-col items-start gap-0.5 rounded-xl border border-line bg-surface px-3 py-1.5 text-left transition-colors hover:border-line-strong md:gap-1 md:py-2.5",
                 active && "border-primary ring-2 ring-primary/25",
               )}
             >
@@ -135,7 +135,9 @@ function OrderGrid({
                 <StatusDot status={status} />
                 {STATUS_SHORT[status]}
               </span>
-              <span className="text-2xl font-semibold tabular-nums">{counts[status]}</span>
+              <span className="text-lg font-semibold tabular-nums md:text-2xl">
+                {counts[status]}
+              </span>
             </button>
           );
         })}
