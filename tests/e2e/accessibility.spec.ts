@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
 const ROUTES: { path: string; ready: (page: Page) => Promise<void> }[] = [
-  { path: "/", ready: (p) => expect(p.getByRole("heading", { level: 1 })).toBeVisible() },
+  { path: "/", ready: homeSettled },
   { path: "/parts", ready: (p) => expect(p.getByText("21 parts")).toBeVisible() },
   {
     path: "/parts/servo-drive-400w",
@@ -13,6 +13,22 @@ const ROUTES: { path: string; ready: (page: Page) => Promise<void> }[] = [
   { path: "/dispatch", ready: (p) => expect(p.getByRole("table")).toBeVisible() },
   { path: "/expert", ready: (p) => expect(p.getByText("My active jobs")).toBeVisible() },
 ];
+
+/** Scroll the homepage so every section reveals, pause the demo and let motion finish. */
+async function homeSettled(page: Page) {
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  for (const section of await page.locator("main section, main [data-reveal]").all()) {
+    await section.scrollIntoViewIfNeeded();
+  }
+  await expect(page.locator("[data-reveal]:not([data-revealed])")).toHaveCount(0);
+  await page.getByRole("button", { name: "Pause the animation" }).click();
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every((a) => a.playState !== "running" || a.effect?.getTiming().iterations === Infinity),
+  );
+  await page.waitForTimeout(700);
+}
 
 async function seriousViolations(page: Page) {
   const results = await new AxeBuilder({ page })
@@ -73,6 +89,29 @@ test("the board works from the keyboard: open, act, close and return focus", asy
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
   await expect(trigger).toBeFocused();
+});
+
+test("the homepage demo can be paused and resumed", async ({ page }) => {
+  await page.goto("/");
+  const history = page.getByRole("list", { name: "Request history" });
+  await page.getByRole("button", { name: "Pause the animation" }).click();
+  const frozen = await history.textContent();
+  await page.waitForTimeout(2_000);
+  expect(await history.textContent()).toBe(frozen);
+  await page.getByRole("button", { name: "Play the animation" }).click();
+  await expect(history).not.toHaveText(frozen ?? "", { timeout: 5_000 });
+});
+
+test("reduced motion shows the finished demo and the final figures, without moving", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({ reducedMotion: "reduce" });
+  const page = await context.newPage();
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Play the animation" })).toBeVisible();
+  await expect(page.getByText("Installed. Line 4 is running again")).toBeVisible();
+  await expect(page.getByText("spare parts", { exact: true }).locator("..")).toContainText("21");
+  await context.close();
 });
 
 test("the skip link moves focus to the main content", async ({ page }) => {

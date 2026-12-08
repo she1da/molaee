@@ -11,9 +11,10 @@ const STORAGE_KEY = "partrunner:pref:theme";
 
 /**
  * Runs before first paint (inlined in <head>) so the page never flashes the wrong theme.
+ * It also marks the page as scripted, so scroll reveals only hide content when JS can show it.
  * Keep in sync with `applyTheme`.
  */
-export const themeScript = `(function(){try{var p=localStorage.getItem("${STORAGE_KEY}")||"system";var d=p==="dark"||(p==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light"}catch(e){}})()`;
+export const themeScript = `(function(){document.documentElement.dataset.js="";try{var p=localStorage.getItem("${STORAGE_KEY}")||"system";var d=p==="dark"||(p==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light"}catch(e){}})()`;
 
 function applyTheme(preference: ThemePreference) {
   const dark =

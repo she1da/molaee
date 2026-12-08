@@ -110,3 +110,65 @@
     }
   }
 }
+
+/* ── Homepage motion ─────────────────────────────────────────────
+   Content is only hidden for a reveal when JS is present (data-js) and
+   the user hasn't asked for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-js] [data-reveal]:not([data-revealed]) {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  [data-reveal] {
+    transition:
+      opacity 0.6s cubic-bezier(0.2, 0.7, 0.2, 1),
+      transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+}
+
+@keyframes pr-route {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+@keyframes pr-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--accent) 55%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 8px color-mix(in oklab, var(--accent) 0%, transparent);
+  }
+}
+
+@keyframes pr-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes pr-travel {
+  0%,
+  10% {
+    left: 0%;
+  }
+  90%,
+  100% {
+    left: 100%;
+  }
+}
+
+@keyframes pr-glow {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.06);
+  }
+}
