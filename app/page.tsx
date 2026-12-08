@@ -18,10 +18,11 @@ import { SimulateSwitch } from "@/components/shell/demo-controls";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { FIGURES } from "@/features/home/figures";
-import { FlowDemo } from "@/features/home/flow-demo";
+import { AUTHOR } from "@/features/home/author";
 import { LifecycleStrip } from "@/features/home/lifecycle-strip";
 import { LiveOpenCount } from "@/features/home/live-open-count";
 import { CountUp, Reveal } from "@/features/home/motion";
+import { StopTheLine } from "@/features/home/stop-the-line";
 
 const STATS: { value: ReactNode; label: string; detail: string }[] = [
   {
@@ -118,16 +119,16 @@ function SectionHeading({ eyebrow, title }: { eyebrow: string; title: string }) 
 export default function HomePage() {
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-20 py-4 md:gap-28 md:py-12">
-      <section className="grid items-center gap-12 lg:grid-cols-[1.1fr_1fr]">
+      <section className="grid items-center gap-12 lg:grid-cols-[1fr_1fr]">
         <div className="flex flex-col gap-5">
-          <p className="inline-flex w-fit items-center gap-2 rounded-full bg-surface-2 px-3 py-1 text-xs font-medium text-muted ring-1 ring-line">
-            <span className="size-2 rounded-full bg-accent motion-safe:animate-[pr-pulse_2s_ease-in-out_3]" />
+          <p className="inline-flex w-fit items-center gap-2 rounded-full bg-surface-2 px-3 py-1 text-sm font-medium text-muted ring-1 ring-line">
+            <span aria-hidden className="size-2 rounded-full bg-accent" />
             Shopfloor spare parts
           </p>
           <h1 className="text-4xl font-semibold tracking-tight text-balance md:text-6xl">
             Get the right part to a stopped machine, fast.
           </h1>
-          <p className="max-w-xl text-lg text-pretty text-muted">
+          <p className="max-w-xl text-lg/relaxed text-pretty text-muted">
             Partrunner connects the technician at the machine, the dispatcher at the parts crib and
             the field expert who installs it. There is no login, and your data stays in this
             browser.
@@ -143,8 +144,18 @@ export default function HomePage() {
               <Link href="/dispatch">Open the board</Link>
             </Button>
           </div>
+          <p className="text-base text-muted">
+            Designed and built by{" "}
+            <a
+              href={AUTHOR.github}
+              className="font-medium text-ink underline underline-offset-4 hover:decoration-2"
+            >
+              {AUTHOR.name}
+            </a>
+            .
+          </p>
         </div>
-        <FlowDemo />
+        <StopTheLine />
       </section>
 
       <section aria-labelledby="figures-heading" className="flex flex-col gap-6">
@@ -158,9 +169,9 @@ export default function HomePage() {
               delay={i * 90}
               className="flex flex-col gap-1 bg-surface p-5 md:p-6"
             >
-              <dt className="order-2 text-sm font-medium">{label}</dt>
+              <dt className="order-2 text-base font-medium">{label}</dt>
               <dd className="order-1 text-4xl font-semibold tracking-tight md:text-5xl">{value}</dd>
-              <dd className="order-3 text-xs text-muted">{detail}</dd>
+              <dd className="order-3 text-sm text-muted">{detail}</dd>
             </Reveal>
           ))}
         </dl>
@@ -179,13 +190,13 @@ export default function HomePage() {
                   <span className="grid size-10 place-items-center rounded-lg bg-surface-2 ring-1 ring-line">
                     <Icon aria-hidden className="size-5" />
                   </span>
-                  <span className="font-mono text-xs text-muted">{figure}</span>
+                  <span className="font-mono text-sm text-muted">{figure}</span>
                 </div>
                 <h3 className="text-lg font-semibold">{title}</h3>
-                <p className="flex-1 text-sm text-muted">{body}</p>
+                <p className="flex-1 text-base text-muted">{body}</p>
                 <Link
                   href={href}
-                  className="inline-flex items-center gap-1 text-sm font-medium after:absolute after:inset-0 after:rounded-xl"
+                  className="inline-flex items-center gap-1 text-base font-medium underline-offset-4 group-hover:underline after:absolute after:inset-0 after:rounded-xl"
                 >
                   {cta}
                   <ArrowRight
@@ -221,8 +232,8 @@ export default function HomePage() {
             <Reveal as="li" key={title} delay={(i % 3) * 100}>
               <div className="flex h-full flex-col gap-3 rounded-xl border border-line p-5">
                 <Icon aria-hidden className="size-5 text-muted" />
-                <h3 className="font-semibold">{title}</h3>
-                <p className="text-sm text-muted">{body}</p>
+                <h3 className="text-lg font-semibold">{title}</h3>
+                <p className="text-base text-muted">{body}</p>
               </div>
             </Reveal>
           ))}
@@ -232,7 +243,7 @@ export default function HomePage() {
       <Reveal>
         <Card className="flex flex-col gap-4 bg-surface-2 p-5 md:flex-row md:items-center">
           <MonitorSmartphone aria-hidden className="size-6 shrink-0 text-muted" />
-          <p className="flex-1 text-sm">
+          <p className="flex-1 text-base">
             <strong className="font-semibold">Try it in two tabs.</strong> Open the dispatcher here
             and the technician in a second tab or window of this browser. Changes show up in both
             within a second. Switch on simulated activity to watch the board fill up by itself.
@@ -240,6 +251,16 @@ export default function HomePage() {
           <SimulateSwitch />
         </Card>
       </Reveal>
+
+      <footer className="flex flex-col items-center gap-2 border-t border-line pt-10 text-center">
+        <p className="text-xl font-semibold tracking-tight text-balance">{AUTHOR.credo}</p>
+        <p className="text-base text-muted">
+          {AUTHOR.name} ·{" "}
+          <a href={AUTHOR.github} className="font-medium text-ink underline underline-offset-4">
+            GitHub
+          </a>
+        </p>
+      </footer>
     </div>
   );
 }

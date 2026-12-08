@@ -31,3 +31,16 @@ The homepage is the first thing a reviewer sees. It should show, within a few se
 ## Boundaries
 
 Inherited from SPEC.md. Additionally, no animation libraries are allowed (CSS and IntersectionObserver only), and nothing on the page may claim a figure the code doesn't back.
+
+## Revision 2: Stop the line (implemented)
+
+Asked for: more readable and friendly, accessible, and one memorable moment that makes visitors remember the author.
+
+- The auto-playing preview is replaced by **Stop the line**: a hand-drawn red car on Line 3 · Assembly.
+  - The visitor presses **Stop the machine**. The car breaks down: the wheel rolls off and smoke rises.
+  - A downtime clock runs while the request moves through the three roles (28 demo minutes in about 11 s).
+  - When the part is installed, the car hops back to life and the panel ends on the author's credit and credo.
+- Nothing moves until the visitor asks for it. One button drives every phase ("Stop the machine" → "Skip to the end" → "Stop it again"), so focus never jumps. A polite live region announces each step and the clock is hidden from screen readers. With reduced motion, the drawing changes state without animating.
+- The author is credited in three places: the hero line, the end of the story and the page footer. All three link to GitHub.
+- Readability: body text is at least 16 px on the homepage, detail text at least 14 px, and the sticky header is opaque.
+- Verified: unit tests for the incident timeline; e2e for the full run and skip, focus staying on the button, the live-region text, reduced motion having no running animations, and axe in both themes before and after the run.

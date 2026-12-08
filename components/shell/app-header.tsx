@@ -22,7 +22,7 @@ function Logo() {
 
 export function AppHeader() {
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-surface/90 backdrop-blur supports-[backdrop-filter]:bg-surface/75">
+    <header className="sticky top-0 z-30 border-b border-line bg-surface">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3">
         <Logo />
         <div className="order-last w-full md:order-none md:w-auto">

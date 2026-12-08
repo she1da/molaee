@@ -172,3 +172,65 @@
     transform: scale(1.06);
   }
 }
+
+/* Hand-drawn car on the homepage */
+@media (prefers-reduced-motion: no-preference) {
+  [data-car-state="running"] .sketch-line {
+    stroke-dasharray: 1;
+    animation: pr-draw 1.6s ease-out both;
+  }
+  [data-car-state="running"] .sketch-wheel,
+  [data-car-state="restored"] .sketch-wheel {
+    animation: pr-spin 0.9s linear 4;
+  }
+  [data-car-state="running"] .sketch-car {
+    animation: pr-bob 0.45s ease-in-out 8;
+  }
+  [data-car-state="down"] .sketch-smoke {
+    animation: pr-smoke 1.8s ease-out infinite;
+  }
+  .sketch-car-hop {
+    animation: pr-hop 0.7s cubic-bezier(0.3, 0.6, 0.4, 1) 2;
+  }
+}
+
+@keyframes pr-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes pr-bob {
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes pr-smoke {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.6);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-26px) scale(1.25);
+  }
+}
+
+@keyframes pr-hop {
+  40% {
+    transform: translateY(-16px) rotate(-3deg);
+  }
+  70% {
+    transform: translateY(0) rotate(1deg);
+  }
+}
+
+@keyframes pr-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
