@@ -1,0 +1,355 @@
+"use client";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import {
+  AlertTriangle,
+  ArrowLeft,
+  ArrowRight,
+  CalendarClock,
+  HardHat,
+  PackageX,
+  Send,
+  Truck,
+} from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useEffect, useId, useRef, useState } from "react";
+import { Controller, useForm, useWatch, type FieldPath } from "react-hook-form";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { ChoiceCards } from "@/components/ui/choice-cards";
+import { Field, Input, Select, Textarea } from "@/components/ui/field";
+import { useCreateOrder } from "@/lib/api/hooks";
+import { getLine, LINES } from "@/lib/catalog/data";
+import { DELIVERY_ETA, DELIVERY_LABEL, URGENCY_LABEL } from "@/lib/domain/labels";
+import {
+  MAX_NOTE_LENGTH,
+  MAX_QUANTITY,
+  newOrderSchema,
+  type NewOrder,
+  type Part,
+} from "@/lib/domain/schemas";
+import { cn, formatEuro } from "@/lib/utils";
+
+const STEPS = [
+  { title: "Where is it needed?", fields: ["lineId", "station", "quantity"] },
+  { title: "How urgent is it?", fields: ["urgency", "note"] },
+  { title: "How should it arrive?", fields: ["delivery"] },
+  { title: "Check and send", fields: [] },
+] as const satisfies readonly { title: string; fields: readonly FieldPath<NewOrder>[] }[];
+
+export function RequestForm({ part }: { part: Part }) {
+  const router = useRouter();
+  const createOrder = useCreateOrder();
+  const [step, setStep] = useState(0);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const movedRef = useRef(false);
+  const ids = { urgency: useId(), delivery: useId() };
+
+  const defaultValues: NewOrder = {
+    partId: part.id,
+    quantity: 1,
+    lineId: "",
+    station: "",
+    urgency: "machine_down",
+    delivery: part.requiresExpert ? "expert" : "runner",
+    note: "",
+  };
+  const form = useForm<NewOrder>({ resolver: zodResolver(newOrderSchema), defaultValues });
+  const { register, control, handleSubmit, trigger, setValue, formState } = form;
+  const errors = formState.errors;
+  const values: NewOrder = { ...defaultValues, ...useWatch({ control }) };
+  const line = getLine(values.lineId);
+  const current = STEPS[step] ?? STEPS[0];
+  const isReview = step === STEPS.length - 1;
+
+  // Move focus to the new step's heading so keyboard and screen-reader users follow along.
+  useEffect(() => {
+    if (movedRef.current) headingRef.current?.focus();
+  }, [step]);
+
+  async function next() {
+    const valid = await trigger([...current.fields]);
+    if (!valid) return;
+    movedRef.current = true;
+    setStep((s) => Math.min(s + 1, STEPS.length - 1));
+  }
+
+  function back() {
+    movedRef.current = true;
+    setStep((s) => Math.max(s - 1, 0));
+  }
+
+  function onValid(data: NewOrder) {
+    createOrder.mutate(data, {
+      onSuccess: (order) => {
+        // Hidden routes stay mounted (Activity), so start fresh for the next request.
+        form.reset();
+        setStep(0);
+        movedRef.current = false;
+        router.push(`/requests/${order.id}?sent=1`);
+      },
+    });
+  }
+
+  if (part.stock === 0) {
+    return (
+      <div className="flex flex-col items-start gap-2">
+        <PackageX aria-hidden className="size-7 text-danger" />
+        <h2 className="text-lg font-semibold">Out of stock in the crib</h2>
+        <p className="text-sm text-muted">
+          This part can&apos;t be requested right now. Call the parts crib on extension 2210 to
+          check for a replacement or a supplier order.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <form onSubmit={(event) => void handleSubmit(onValid)(event)} noValidate className="flex flex-col gap-5">
+      <StepIndicator step={step} />
+
+      <h2 ref={headingRef} tabIndex={-1} className="text-lg font-semibold outline-none">
+        {current.title}
+      </h2>
+
+      {step === 0 && (
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Line" error={errors.lineId?.message}>
+            {(a11y) => (
+              <Select
+                {...a11y}
+                {...register("lineId", { onChange: () => setValue("station", "") })}
+              >
+                <option value="">Choose a line…</option>
+                {LINES.map((l) => (
+                  <option key={l.id} value={l.id}>
+                    {l.name}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </Field>
+          <Field
+            label="Station"
+            error={errors.station?.message}
+            hint={line ? undefined : "Choose a line first"}
+          >
+            {(a11y) => (
+              <Select {...a11y} {...register("station")} disabled={!line}>
+                <option value="">Choose a station…</option>
+                {line?.stations.map((s) => (
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </Field>
+          <Field
+            label="Quantity"
+            error={errors.quantity?.message}
+            hint={`${part.stock} in stock, up to ${Math.min(part.stock, MAX_QUANTITY)} per request`}
+          >
+            {(a11y) => (
+              <Input
+                {...a11y}
+                type="number"
+                inputMode="numeric"
+                min={1}
+                max={Math.min(part.stock, MAX_QUANTITY)}
+                {...register("quantity", {
+                  valueAsNumber: true,
+                  validate: (q) => q <= part.stock || `Only ${part.stock} in stock`,
+                })}
+              />
+            )}
+          </Field>
+        </div>
+      )}
+
+      {step === 1 && (
+        <div className="flex flex-col gap-4">
+          <span id={ids.urgency} className="sr-only">
+            Urgency
+          </span>
+          <Controller
+            control={control}
+            name="urgency"
+            render={({ field }) => (
+              <ChoiceCards
+                aria-labelledby={ids.urgency}
+                value={field.value}
+                onValueChange={field.onChange}
+                className="sm:grid-cols-2"
+                choices={[
+                  {
+                    value: "machine_down",
+                    title: (
+                      <span className="flex items-center gap-2">
+                        <AlertTriangle aria-hidden className="size-4 text-danger" />
+                        {URGENCY_LABEL.machine_down}
+                      </span>
+                    ),
+                    description:
+                      "Production has stopped. Goes to the top of the dispatcher's board.",
+                  },
+                  {
+                    value: "planned",
+                    title: (
+                      <span className="flex items-center gap-2">
+                        <CalendarClock aria-hidden className="size-4" />
+                        {URGENCY_LABEL.planned}
+                      </span>
+                    ),
+                    description: "For scheduled maintenance or a part that's wearing out.",
+                  },
+                ]}
+              />
+            )}
+          />
+          <Field
+            label="Note for the dispatcher (optional)"
+            error={errors.note?.message}
+            hint={`What failed, or anything the runner should know. Up to ${MAX_NOTE_LENGTH} characters.`}
+          >
+            {(a11y) => <Textarea {...a11y} {...register("note")} maxLength={MAX_NOTE_LENGTH} />}
+          </Field>
+        </div>
+      )}
+
+      {step === 2 && (
+        <div className="flex flex-col gap-3">
+          <span id={ids.delivery} className="sr-only">
+            Delivery method
+          </span>
+          <Controller
+            control={control}
+            name="delivery"
+            render={({ field }) => (
+              <ChoiceCards
+                aria-labelledby={ids.delivery}
+                value={field.value}
+                onValueChange={field.onChange}
+                choices={(["runner", "expert"] as const).map((method) => ({
+                  value: method,
+                  title: (
+                    <span className="flex items-center gap-2">
+                      {method === "runner" ? (
+                        <Truck aria-hidden className="size-4" />
+                      ) : (
+                        <HardHat aria-hidden className="size-4" />
+                      )}
+                      {DELIVERY_LABEL[method]}
+                    </span>
+                  ),
+                  aside:
+                    method === "expert" && part.requiresExpert ? (
+                      <Badge tone="accent">Recommended</Badge>
+                    ) : undefined,
+                  description:
+                    method === "runner"
+                      ? `A runner brings the part to the station, ${DELIVERY_ETA.runner}. You install it.`
+                      : `A field expert brings it and installs it with you, ${DELIVERY_ETA.expert}.`,
+                }))}
+              />
+            )}
+          />
+          {part.requiresExpert && values.delivery === "runner" && (
+            <p
+              className="flex gap-2 rounded-lg bg-accent/15 p-3 text-sm ring-1 ring-accent/50 ring-inset"
+              role="note"
+            >
+              <HardHat aria-hidden className="size-4 shrink-0" />
+              This part normally needs an expert to install. Only choose a runner if you&apos;re
+              certified for it.
+            </p>
+          )}
+        </div>
+      )}
+
+      {isReview && (
+        <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-3 rounded-lg bg-surface-2 p-4 text-sm">
+          <dt className="text-muted">Part</dt>
+          <dd className="font-medium">
+            {part.name} × {values.quantity}
+          </dd>
+          <dt className="text-muted">Where</dt>
+          <dd>
+            {line?.name}, {values.station}
+          </dd>
+          <dt className="text-muted">Urgency</dt>
+          <dd className={cn(values.urgency === "machine_down" && "font-medium text-danger")}>
+            {URGENCY_LABEL[values.urgency]}
+          </dd>
+          <dt className="text-muted">Delivery</dt>
+          <dd>
+            {DELIVERY_LABEL[values.delivery]}, {DELIVERY_ETA[values.delivery]}
+          </dd>
+          {values.note && (
+            <>
+              <dt className="text-muted">Note</dt>
+              <dd className="break-words">{values.note}</dd>
+            </>
+          )}
+          <dt className="text-muted">Parts cost</dt>
+          <dd>{formatEuro(part.unitCost * (values.quantity || 0))}</dd>
+        </dl>
+      )}
+
+      {createOrder.isError && (
+        <p role="alert" className="rounded-lg bg-danger-soft p-3 text-sm text-danger">
+          {createOrder.error.message} Your answers are kept, so you can send it again.
+        </p>
+      )}
+
+      <div className="flex items-center justify-between gap-3 border-t border-line pt-4">
+        {step > 0 ? (
+          <Button variant="ghost" onClick={back}>
+            <ArrowLeft aria-hidden />
+            Back
+          </Button>
+        ) : (
+          <span />
+        )}
+        {isReview ? (
+          <Button type="submit" variant="accent" size="lg" disabled={createOrder.isPending}>
+            <Send aria-hidden />
+            {createOrder.isPending ? "Sending…" : "Send request"}
+          </Button>
+        ) : (
+          <Button size="lg" onClick={next}>
+            Continue
+            <ArrowRight aria-hidden />
+          </Button>
+        )}
+      </div>
+    </form>
+  );
+}
+
+function StepIndicator({ step }: { step: number }) {
+  return (
+    <div>
+      <p className="mb-2 text-xs font-medium text-muted">
+        Step {step + 1} of {STEPS.length}
+      </p>
+      <ol className="flex gap-1.5" aria-label="Progress">
+        {STEPS.map((s, i) => (
+          <li key={s.title} aria-current={i === step ? "step" : undefined} className="flex-1">
+            <span
+              className={cn(
+                "block h-1.5 rounded-full bg-line",
+                i < step && "bg-primary",
+                i === step && "bg-accent",
+              )}
+            />
+            <span className="sr-only">
+              {s.title}
+              {i < step ? " (done)" : ""}
+            </span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
