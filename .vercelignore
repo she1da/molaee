@@ -1,0 +1,3 @@
+# Proposal documents must not be published
+*.docx
+*.pdf
