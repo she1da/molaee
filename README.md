@@ -4,7 +4,7 @@
 
 Partrunner is a shopfloor app for three people who all need the same request to move: the **technician** at the stopped machine, the **dispatcher** at the parts crib, and the **field expert** who installs parts that need a specialist. Each role gets its own screen. There is no login, the data stays in your browser, and every change shows up in every open tab within a second.
 
-**[Live demo →](https://YOUR-VERCEL-URL)** · Next.js 16 · React 19 · TypeScript · Tailwind CSS v4 · Radix UI · TanStack Query and Table · Vitest · Playwright · Storybook
+**[Live demo →](https://molaee-i98r.vercel.app)** · Next.js 16 · React 19 · TypeScript · Tailwind CSS v4 · Radix UI · TanStack Query and Table · Vitest · Playwright · Storybook
 
 ![Dispatch board with stopped machines on top](docs/screenshots/dispatch.png)
 
