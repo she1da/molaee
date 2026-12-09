@@ -174,16 +174,6 @@ export default function HomePage() {
                 Open the board
               </Link>
             </div>
-            <p className="text-base text-muted">
-              Designed and built by{" "}
-              <a
-                href={AUTHOR.github}
-                className="font-medium text-ink underline decoration-2 underline-offset-4"
-              >
-                {AUTHOR.name}
-              </a>
-              .
-            </p>
             <p className="hidden items-center gap-2 font-hand text-3xl font-bold text-danger lg:flex">
               A stopped line, made easy
               <Doodle shape="arrowRight" className="h-12 w-24 translate-y-4" />
@@ -309,7 +299,7 @@ export default function HomePage() {
           <p className="font-hand text-4xl font-bold text-balance md:text-5xl">{AUTHOR.credo}</p>
           <Doodle shape="underline" strokeWidth={4} className="h-4 w-48 text-accent" />
           <p className="text-base text-muted">
-            {AUTHOR.name} ·{" "}
+            Designed by {AUTHOR.name} ·{" "}
             <a
               href={AUTHOR.github}
               className="font-medium text-ink underline decoration-2 underline-offset-4"

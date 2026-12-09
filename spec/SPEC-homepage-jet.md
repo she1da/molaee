@@ -124,3 +124,9 @@ See [SPEC-homepage.md](SPEC-homepage.md), Revision 2 ("Stop the line").
    is that everything gets easy with the app, not a tour of the roles. The parts desk
    approval still appears as a step in `incident.ts` and in the reduced-motion step
    list, because the timeline stays faithful to the real lifecycle.
+
+## Follow-up: one credit only
+
+The author asked for fewer mentions of their name. It now appears once, in the footer:
+"Designed by Sheyda Ahmadi pour · GitHub". The hero line and the "Built by" card under the
+story are removed.

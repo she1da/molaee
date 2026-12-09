@@ -55,7 +55,6 @@ test.describe("homepage story", () => {
     // Two full loops, each scene following the one before.
     const start = (await scene(page).getAttribute("data-story-scene"))!;
     expect(await nextScenes(page, 14)).toEqual(after(start, 14));
-    await expect(page.getByText(/^Built by /)).toBeVisible();
   });
 
   test("pauses and plays from the same scene", async ({ page }) => {
@@ -94,6 +93,8 @@ test("reduced motion: the last frame and the steps, and nothing moves", async ({
     6,
   );
   await expect(page.getByRole("button", { name: /animation/ })).toHaveCount(0);
+  await expect(page.getByText(/Sheyda Ahmadi pour/)).toHaveCount(1);
+  await expect(page.locator("main footer")).toContainText("Designed by Sheyda Ahmadi pour");
   await expect(page.getByText("spare parts", { exact: true }).locator("..")).toContainText("21");
   expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
   await context.close();

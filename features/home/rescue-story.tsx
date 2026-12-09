@@ -1,9 +1,8 @@
 "use client";
 
-import { ExternalLink, Pause, Play } from "lucide-react";
+import { Pause, Play } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { cn } from "@/lib/utils";
-import { AUTHOR } from "./author";
 import {
   DOWNTIME_MINUTES,
   downtimeAt,
@@ -183,34 +182,7 @@ export function RescueStory() {
           Back up in {DOWNTIME_MINUTES} minutes. One request, and the part and the expert drop right
           in. No phone calls.
         </p>
-        <Signature />
       </div>
     </section>
-  );
-}
-
-function Signature() {
-  return (
-    <div className="sketch-box-alt flex items-center gap-4 bg-surface-2 p-4">
-      <span
-        aria-hidden
-        className="sketch-circle grid size-14 shrink-0 place-items-center bg-accent font-hand text-3xl font-bold text-accent-ink"
-      >
-        {AUTHOR.initials}
-      </span>
-      <div className="flex flex-col gap-1">
-        <p>
-          Built by <strong className="font-semibold">{AUTHOR.name}</strong>.{" "}
-          <span className="text-muted">{AUTHOR.credo}</span>
-        </p>
-        <a
-          href={AUTHOR.github}
-          className="inline-flex w-fit items-center gap-1 font-medium underline underline-offset-4"
-        >
-          See my work on GitHub
-          <ExternalLink aria-hidden className="size-4" />
-        </a>
-      </div>
-    </div>
   );
 }
