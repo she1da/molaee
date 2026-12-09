@@ -114,8 +114,13 @@ await caption(
   "<b>Partrunner</b> · gets a spare part to a stopped machine on a car plant line, fast",
   3000,
 );
+await caption("One request, and the part and the expert drop right in", 5000);
 
 // ── 1 · Mechanic
+await caption(
+  "<b>Four people, one flow</b> · the mechanic asks, the parts desk approves, a runner or a field expert delivers",
+  3200,
+);
 await caption(
   "<b>Mechanic</b> · Line 4's molder is down. Search by part name, the number on the old part, or the machine.",
 );
@@ -126,7 +131,7 @@ await search.pressSequentially("gear pump", { delay: 90 });
 await pause(1200);
 await click(page.getByRole("link", { name: /Gear pump 16 cc\/rev/ }), 1200);
 await caption("<b>One question per step</b> · where it's needed, how urgent, how it should arrive");
-await select(page.getByLabel("Line"), "Line 4 · Packaging");
+await select(page.getByLabel("Line", { exact: true }), "Line 4 · Packaging");
 await select(page.getByLabel("Station"), "Molder");
 await click(page.getByRole("button", { name: "Continue" }), 900);
 await click(page.getByRole("radio", { name: /Machine down/ }), 700);
@@ -138,7 +143,7 @@ await pause(1200);
 await click(page.getByRole("button", { name: "Send request" }), 600);
 await page.getByText("Request sent").waitFor();
 const id = /\/requests\/(PR-\d+)/.exec(page.url())[1];
-await caption(`Request <b>${id}</b> is waiting for the parts desk`, 2400);
+await caption(`Request <b>${id}</b> is sent. Next: the parts desk approves it`, 2400);
 
 // ── 2 · Parts desk
 await caption(
@@ -146,6 +151,7 @@ await caption(
 );
 await role("Parts desk");
 await pause(1600);
+await caption("Every screen opens with your job and who gets the request next", 2600);
 await click(
   page
     .getByRole("row")
@@ -170,7 +176,10 @@ await pause(600);
 for (const step of ["I've collected the part", "I'm at the machine", "Mark job complete"]) {
   await click(page.getByRole("button", { name: step }), 1300);
 }
-await page.getByText("No active job").waitFor();
+await page
+  .getByRole("region", { name: /Needs you now/ })
+  .getByText("Nothing here yet.")
+  .waitFor();
 await pause(800);
 
 // ── 4 · Back to the mechanic
@@ -185,7 +194,7 @@ await page.mouse.wheel(0, 320);
 await pause(2200);
 
 // ── 5 · Runner
-await caption("<b>Parts runner</b> · collect parts at the desk, hand them over at the line");
+await caption("<b>Runner</b> · collect parts at the desk, drop them off at the line");
 await role("Runner");
 await pause(500);
 await click(page.getByRole("button", { name: /^Collect it/ }).first(), 1500);
