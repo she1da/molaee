@@ -87,7 +87,12 @@ describe("RequestForm", () => {
     await user.click(screen.getByRole("button", { name: "Continue" }));
     await user.click(await screen.findByRole("button", { name: "Send request" }));
 
+    // From Send until the request page opens: a skeleton, never the form again.
+    expect(await screen.findByRole("status")).toHaveTextContent("Sending your request");
+    expect(screen.queryByRole("button", { name: /Send request|Continue/ })).not.toBeInTheDocument();
     await waitFor(() => expect(routerMock.push).toHaveBeenCalledOnce());
+    expect(screen.getByRole("status")).toHaveTextContent("Sending your request");
+    expect(screen.queryByLabelText("Line")).not.toBeInTheDocument();
     const created = stored()?.orders.find(
       (o) => o.partId === "seal-kit-63" && o.status === "requested",
     );

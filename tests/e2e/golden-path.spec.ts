@@ -131,3 +131,15 @@ test("search finds parts by machine and shows an empty state @mobile", async ({ 
   await page.getByRole("button", { name: "Clear search" }).click();
   await expect(page.getByText("21 parts")).toBeVisible();
 });
+
+test("sending shows a skeleton, then the request; asking again starts a fresh form", async ({
+  page,
+}) => {
+  await requestPart(page, { partId: "seal-kit-63", line: "Line 1 · Stamping", station: "Press 2" });
+
+  // Back to the same part without a reload: the kept-alive form must not still be sending.
+  await page.getByRole("link", { name: "Request this part again" }).click();
+  await expect(page.getByRole("heading", { name: "Where is it needed?" })).toBeVisible();
+  await expect(page.getByLabel("Line")).toHaveValue("");
+  await expect(page.getByText("Sending your request")).toHaveCount(0);
+});

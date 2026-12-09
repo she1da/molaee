@@ -18,6 +18,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ChoiceCards } from "@/components/ui/choice-cards";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
+import { Skeleton } from "@/components/ui/states";
 import { useCreateOrder } from "@/lib/api/hooks";
 import { getLine, LINES } from "@/lib/catalog/data";
 import { DELIVERY_ETA, DELIVERY_LABEL, DELIVERY_OPTION, URGENCY_LABEL } from "@/lib/domain/labels";
@@ -50,6 +51,8 @@ export function RequestForm({ part }: { part: Part }) {
   const router = useRouter();
   const createOrder = useCreateOrder();
   const [step, setStep] = useState(0);
+  // Set once the request is saved; the skeleton stays up until the request page replaces it.
+  const [sent, setSent] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const movedRef = useRef(false);
   const ids = { urgency: useId(), delivery: useId() };
@@ -71,6 +74,19 @@ export function RequestForm({ part }: { part: Part }) {
   const current = STEPS[step] ?? STEPS[0];
   const isReview = step === STEPS.length - 1;
 
+  // Hidden routes stay mounted (Activity) and run effect cleanups when hidden, so start
+  // fresh for the next request only once this page is out of sight. Resetting on success
+  // instead would flash an empty form while the request page loads.
+  useEffect(
+    () => () => {
+      form.reset();
+      setStep(0);
+      setSent(false);
+      movedRef.current = false;
+    },
+    [form],
+  );
+
   // Move focus to the new step's heading so keyboard and screen-reader users follow along.
   useEffect(() => {
     if (movedRef.current) headingRef.current?.focus();
@@ -91,10 +107,7 @@ export function RequestForm({ part }: { part: Part }) {
   function onValid(data: NewOrder) {
     createOrder.mutate(data, {
       onSuccess: (order) => {
-        // Hidden routes stay mounted (Activity), so start fresh for the next request.
-        form.reset();
-        setStep(0);
-        movedRef.current = false;
+        setSent(true);
         router.push(`/requests/${order.id}?sent=1`);
       },
     });
@@ -112,6 +125,8 @@ export function RequestForm({ part }: { part: Part }) {
       </div>
     );
   }
+
+  if (createOrder.isPending || sent) return <SendingSkeleton />;
 
   return (
     <form
@@ -350,6 +365,31 @@ export function RequestForm({ part }: { part: Part }) {
         )}
       </div>
     </form>
+  );
+}
+
+/** Stands in for the form from "Send" until the new request's page takes over. */
+function SendingSkeleton() {
+  return (
+    <div role="status" className="flex flex-col gap-5">
+      <span className="sr-only">Sending your request</span>
+      <div className="flex flex-col gap-2">
+        <Skeleton className="h-3 w-24" />
+        <Skeleton className="h-1.5 w-full" />
+      </div>
+      <Skeleton className="h-7 w-48" />
+      <div className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-3 rounded-lg bg-surface-2 p-4">
+        {Array.from({ length: 5 }, (_, i) => (
+          <div key={i} className="contents">
+            <Skeleton className="h-4 w-20" />
+            <Skeleton className="h-4 w-full max-w-56" />
+          </div>
+        ))}
+      </div>
+      <div className="flex justify-end border-t border-line pt-4">
+        <Skeleton className="h-12 w-40 rounded-lg" />
+      </div>
+    </div>
   );
 }
 
