@@ -110,7 +110,7 @@ into `SPEC.md`.
 
 ## Track B: homepage jet story ([spec](../spec/SPEC-homepage-jet.md))
 
-- [ ] **B1. Expert incident timeline and scene clock**
+- [x] **B1. Expert incident timeline and scene clock**
   - Acceptance:
     - `incident.ts` tells the expert story (Mechanic, Parts desk, Field expert) in about
       20 min.
@@ -120,7 +120,7 @@ into `SPEC.md`.
   - Verify: `pnpm test features/home`
   - Files: `features/home/incident.ts`, `features/home/incident.test.ts`
 
-- [ ] **B2. Drawings**
+- [x] **B2. Drawings**
   - Acceptance:
     - A hand-sketched jet, the expert on a parachute with the part box, the mechanic with
       a tablet and speech bubble, wrench sparks, and the car driving off and rolling in.
@@ -131,7 +131,7 @@ into `SPEC.md`.
   - Files: `features/home/sketch-car.tsx`, `features/home/sketch-jet.tsx`,
     `app/globals.css`
 
-- [ ] **B3. Autoplay loop component**
+- [x] **B3. Autoplay loop component**
   - Acceptance:
     - The loop starts when the drawing is in view, with no CTA. The old three-phase
       button is gone.
@@ -145,7 +145,7 @@ into `SPEC.md`.
   - Files: `features/home/stop-the-line.tsx` (renamed to `rescue-story.tsx`),
     `app/page.tsx`
 
-- [ ] **B4. e2e for the homepage**
+- [x] **B4. e2e for the homepage**
   - Acceptance (using `page.clock`):
     - The scene cycles 1 → 6 → 1 with no input.
     - Pause stops every animation.
@@ -155,7 +155,7 @@ into `SPEC.md`.
   - Verify: `pnpm e2e`
   - Files: `tests/e2e/home.spec.ts`, `tests/e2e/accessibility.spec.ts`
 
-- [ ] **B5. Docs**
+- [x] **B5. Docs**
   - Acceptance:
     - `SPEC-homepage.md` points to the new delta, which is marked implemented.
     - The README text about the homepage is updated if it mentions the old button.

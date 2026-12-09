@@ -182,36 +182,220 @@
   }
 }
 
-/* Hand-drawn car on the homepage */
-@media (prefers-reduced-motion: no-preference) {
-  [data-car-state="running"] .sketch-line {
-    stroke-dasharray: 1;
-    animation: pr-draw 1.6s ease-out both;
-  }
-  [data-car-state="running"] .sketch-wheel,
-  [data-car-state="restored"] .sketch-wheel {
-    animation: pr-spin 0.9s linear 4;
-  }
-  [data-car-state="running"] .sketch-car {
-    animation: pr-bob 0.45s ease-in-out 8;
-  }
-  [data-car-state="down"] .sketch-smoke {
-    animation: pr-smoke 1.8s ease-out infinite;
-  }
-  .sketch-car-hop {
-    animation: pr-hop 0.7s cubic-bezier(0.3, 0.6, 0.4, 1) 2;
+/* ── Homepage rescue story ─────────────────────────────────────
+   features/home/rescue-story.tsx runs one clock and sets data-scene on the drawing.
+   Each scene's motion is an animation that restarts when the scene changes. Pausing
+   freezes them all; with reduced motion the story shows its last frame ("done"). */
+.rescue [data-show] {
+  display: none;
+}
+.rescue[data-scene="breakdown"] [data-show~="breakdown"],
+.rescue[data-scene="request"] [data-show~="request"],
+.rescue[data-scene="jet"] [data-show~="jet"],
+.rescue[data-scene="parachute"] [data-show~="parachute"],
+.rescue[data-scene="install"] [data-show~="install"],
+.rescue[data-scene="driveoff"] [data-show~="driveoff"],
+.rescue[data-scene="rollin"] [data-show~="rollin"],
+.rescue[data-scene="done"] [data-show~="done"] {
+  display: inline;
+}
+.rescue[data-paused] * {
+  animation-play-state: paused !important;
+}
+
+.rescue .sketch-smoke {
+  animation: pr-smoke 1.8s ease-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rescue * {
+    animation: none !important;
   }
 }
 
-@keyframes pr-draw {
+/* The car: breaks, gets fixed, drives off, the next one rolls in */
+.rescue[data-scene="driveoff"] .rs-car {
+  animation: rs-drive-off 2.5s ease-in both;
+}
+.rescue[data-scene="rollin"] .rs-car {
+  animation: rs-roll-in 0.5s ease-out both;
+}
+.rescue[data-scene="breakdown"] .rs-tilt {
+  animation: rs-tilt-down 0.5s 0.2s ease-out both;
+}
+.rescue:is([data-scene="request"], [data-scene="jet"], [data-scene="parachute"]) .rs-tilt {
+  transform: rotate(-6deg);
+}
+.rescue[data-scene="install"] .rs-tilt {
+  animation: rs-tilt-down 0.4s 1s ease-out reverse both;
+}
+.rescue[data-scene="breakdown"] .rs-loose {
+  animation: rs-wheel-off 0.7s 0.2s ease-out both;
+}
+.rescue:is([data-scene="request"], [data-scene="jet"], [data-scene="parachute"]) .rs-loose {
+  transform: translate(-78px, 2px) rotate(-320deg);
+}
+.rescue[data-scene="install"] .rs-loose {
+  animation: rs-wheel-off 0.5s 0.9s ease-in-out reverse both;
+}
+.rescue .rs-smoke,
+.rescue .rs-speed {
+  opacity: 0;
+}
+.rescue:is(
+    [data-scene="breakdown"],
+    [data-scene="request"],
+    [data-scene="jet"],
+    [data-scene="parachute"]
+  )
+  .rs-smoke,
+.rescue:is([data-scene="driveoff"], [data-scene="rollin"]) .rs-speed {
+  opacity: 1;
+}
+.rescue[data-scene="install"] .rs-smoke {
+  animation: rs-fade-out 0.4s 1s both;
+}
+.rescue:is([data-scene="driveoff"], [data-scene="rollin"]) .rs-spin {
+  animation: pr-spin 0.5s linear infinite;
+}
+.rescue[data-scene="install"] .rs-sparks {
+  animation: rs-sparks 1.2s linear both;
+}
+
+/* The jet, and Lena dropping out of it */
+.rescue[data-scene="jet"] .rs-jet {
+  animation: rs-fly 3s linear both;
+}
+.rescue .rs-expert {
+  opacity: 0;
+}
+.rescue:is([data-scene="install"], [data-scene="driveoff"], [data-scene="done"]) .rs-expert {
+  opacity: 1;
+}
+.rescue[data-scene="jet"] .rs-expert {
+  animation: rs-expert-drop 3s linear both;
+}
+.rescue[data-scene="parachute"] .rs-expert {
+  animation: rs-expert-float 3s ease-out both;
+}
+.rescue[data-scene="rollin"] .rs-expert {
+  animation: rs-fade-out 0.4s both;
+}
+.rescue[data-scene="jet"] .rs-chute {
+  animation: rs-chute-open 3s ease-out both;
+}
+.rescue[data-scene="parachute"] .rs-chute {
+  animation: rs-chute-fold 3s ease-in both;
+}
+.rescue[data-scene="request"] .rs-bubble {
+  animation: rs-pop 0.35s 0.2s cubic-bezier(0.3, 1.4, 0.6, 1) both;
+}
+
+@keyframes rs-drive-off {
+  to {
+    transform: translateX(540px);
+  }
+}
+@keyframes rs-roll-in {
   from {
-    stroke-dashoffset: 1;
+    transform: translateX(-540px);
   }
 }
-
-@keyframes pr-bob {
-  50% {
-    transform: translateY(-2px);
+@keyframes rs-tilt-down {
+  to {
+    transform: rotate(-6deg);
+  }
+}
+@keyframes rs-wheel-off {
+  to {
+    transform: translate(-78px, 2px) rotate(-320deg);
+  }
+}
+@keyframes rs-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes rs-sparks {
+  0%,
+  20%,
+  45%,
+  70% {
+    opacity: 1;
+  }
+  10%,
+  35%,
+  60%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes rs-fly {
+  from {
+    transform: translate(520px, -8px);
+  }
+  to {
+    transform: translate(-280px, 0);
+  }
+}
+@keyframes rs-expert-drop {
+  0%,
+  30% {
+    opacity: 0;
+    transform: translateY(-112px);
+  }
+  36% {
+    opacity: 1;
+    transform: translateY(-112px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(-96px);
+  }
+}
+@keyframes rs-expert-float {
+  from {
+    opacity: 1;
+    transform: translateY(-96px) rotate(-3deg);
+  }
+  40% {
+    transform: translateY(-50px) rotate(3deg);
+  }
+  85%,
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(0);
+  }
+}
+@keyframes rs-chute-open {
+  0%,
+  45% {
+    opacity: 0;
+    transform: scale(0.15);
+  }
+  65%,
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes rs-chute-fold {
+  0%,
+  80% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1, 0.1);
+  }
+}
+@keyframes rs-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
   }
 }
 
@@ -229,39 +413,8 @@
   }
 }
 
-@keyframes pr-hop {
-  40% {
-    transform: translateY(-16px) rotate(-3deg);
-  }
-  70% {
-    transform: translateY(0) rotate(1deg);
-  }
-}
-
 @keyframes pr-spin {
   to {
     transform: rotate(360deg);
-  }
-}
-
-/* The runner's legs take turns; only one pose shows without motion. */
-[data-runner] .leg-b {
-  opacity: 0;
-}
-@media (prefers-reduced-motion: no-preference) {
-  [data-runner="running"] .leg-a {
-    animation: pr-stride 0.3s steps(1) infinite;
-  }
-  [data-runner="running"] .leg-b {
-    animation: pr-stride 0.3s steps(1) -0.15s infinite;
-  }
-}
-
-@keyframes pr-stride {
-  0% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0;
   }
 }

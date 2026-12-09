@@ -23,7 +23,7 @@ import { handFont } from "@/features/home/hand-font";
 import { LifecycleStrip } from "@/features/home/lifecycle-strip";
 import { LiveOpenCount } from "@/features/home/live-open-count";
 import { CountUp } from "@/features/home/motion";
-import { StopTheLine } from "@/features/home/stop-the-line";
+import { RescueStory } from "@/features/home/rescue-story";
 import { cn } from "@/lib/utils";
 
 const STATS: { value: ReactNode; label: string; detail: string }[] = [
@@ -185,15 +185,15 @@ export default function HomePage() {
               .
             </p>
             <p className="hidden items-center gap-2 font-hand text-3xl font-bold text-danger lg:flex">
-              Go on, press the big red button
+              A stopped line, made easy
               <Doodle shape="arrowRight" className="h-12 w-24 translate-y-4" />
             </p>
             <p className="flex items-center gap-2 font-hand text-3xl font-bold text-danger lg:hidden">
-              Try it below
+              Watch it below
               <Doodle shape="arrowDown" className="h-12 w-8" />
             </p>
           </div>
-          <StopTheLine />
+          <RescueStory />
         </section>
 
         {/* Figures */}

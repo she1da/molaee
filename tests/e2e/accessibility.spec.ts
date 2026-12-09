@@ -12,10 +12,13 @@ const ROUTES: { path: string; ready: (page: Page) => Promise<void> }[] = [
   { path: "/requests/PR-1004", ready: (p) => expect(p.getByText("Progress")).toBeVisible() },
   { path: "/dispatch", ready: (p) => expect(p.getByRole("table")).toBeVisible() },
   { path: "/expert", ready: (p) => expect(p.getByText("Needs you now")).toBeVisible() },
-  { path: "/runner", ready: (p) => expect(p.getByText("Ready for you at the parts desk")).toBeVisible() },
+  {
+    path: "/runner",
+    ready: (p) => expect(p.getByText("Ready for you at the parts desk")).toBeVisible(),
+  },
 ];
 
-/** Scroll the homepage so every doodle draws, play stop-the-line to the end, let motion finish. */
+/** Scroll the homepage so every doodle draws, then pause the story so the page holds still. */
 async function homeSettled(page: Page) {
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   for (const section of await page.locator("main section, main footer").all()) {
@@ -23,17 +26,13 @@ async function homeSettled(page: Page) {
   }
   await page.locator("main footer").scrollIntoViewIfNeeded();
   await page.mouse.move(0, 0);
-  const stop = page.getByRole("button", { name: "Stop the machine" });
-  expect(await seriousViolations(page)).toEqual([]);
-  await stop.click();
-  await page.getByRole("button", { name: "Skip to the end" }).click();
-  await expect(page.getByRole("button", { name: "Stop it again" })).toBeFocused();
+  await page.getByRole("button", { name: "Pause animation" }).click();
+  await expect(page.getByRole("button", { name: "Play animation" })).toBeFocused();
   await page.waitForFunction(() =>
     document
       .getAnimations()
       .every((a) => a.playState !== "running" || a.effect?.getTiming().iterations === Infinity),
   );
-  await page.waitForTimeout(700);
 }
 
 async function seriousViolations(page: Page) {
@@ -95,34 +94,6 @@ test("the board works from the keyboard: open, act, close and return focus", asy
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
   await expect(trigger).toBeFocused();
-});
-
-test("stop-the-line plays one request to the end and credits the author", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("button", { name: "Stop the machine" }).click();
-  await expect(page.getByText("Stopped", { exact: true })).toBeVisible();
-  const steps = page.getByRole("list", { name: "What happens next" });
-  await expect(steps.getByRole("listitem")).toHaveCount(3, { timeout: 3_000 });
-  // It finishes by itself in about 11 seconds.
-  await expect(page.getByText("Running again", { exact: true })).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByText(/^Built by Sheyda Ahmadi pour\./)).toBeVisible();
-  await expect(page.locator("[aria-labelledby=stop-heading] [aria-live=polite]")).toHaveText(
-    /Line 3 is running again after 18 minutes/,
-  );
-  await page.getByRole("button", { name: "Stop it again" }).click();
-  await expect(page.getByText("Stopped", { exact: true })).toBeVisible();
-});
-
-test("reduced motion: the page is complete and nothing moves until asked", async ({ browser }) => {
-  const context = await browser.newContext({ reducedMotion: "reduce" });
-  const page = await context.newPage();
-  await page.goto("/");
-  await expect(page.getByText("spare parts", { exact: true }).locator("..")).toContainText("21");
-  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
-  await page.getByRole("button", { name: "Stop the machine" }).press("Enter");
-  await page.getByRole("button", { name: "Skip to the end" }).press("Enter");
-  await expect(page.getByRole("link", { name: "See my work on GitHub" })).toBeVisible();
-  await context.close();
 });
 
 test("the skip link moves focus to the main content", async ({ page }) => {

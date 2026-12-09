@@ -44,3 +44,11 @@ Asked for: more readable and friendly, accessible, and one memorable moment that
 - The author is credited in three places: the hero line, the end of the story and the page footer. All three link to GitHub.
 - Readability: body text is at least 16 px on the homepage, detail text at least 14 px, and the sticky header is opaque.
 - Verified: unit tests for the incident timeline; e2e for the full run and skip, focus staying on the button, the live-region text, reduced motion having no running animations, and axe in both themes before and after the run.
+
+## Revision 3: The expert drops in (implemented)
+
+Replaced by [SPEC-homepage-jet.md](SPEC-homepage-jet.md). The story now plays by itself in
+a 16-second loop: the car breaks down, Alex taps one request, a jet flies the part over,
+Lena the field expert parachutes in, they fix it together and the car drives off. There is
+no button to start it, only a small pause control. With reduced motion it shows the last
+frame and the list of steps.

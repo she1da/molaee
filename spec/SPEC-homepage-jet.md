@@ -1,6 +1,6 @@
 # Spec Delta: Homepage story — the expert drops in by parachute
 
-Status: approved (2026-12-09)
+Status: implemented (2026-12-09)
 
 ## Objective
 
@@ -56,7 +56,7 @@ See [SPEC-homepage.md](SPEC-homepage.md), Revision 2 ("Stop the line").
   - The animation loops, runs longer than 5 s and sits beside other content, so AA
     requires a way to pause it. The project's boundaries require AA.
 - **Pauses on its own** when the drawing is off screen (IntersectionObserver) or the
-  tab is hidden.
+  tab is hidden. The drawing carries `data-playing`, so tests can wait for it.
 - **Reduced motion:** with `prefers-reduced-motion: reduce`, nothing moves. The drawing
   shows the final "Running again" scene, and the five steps are shown as a short
   numbered list beside it.
@@ -78,8 +78,9 @@ See [SPEC-homepage.md](SPEC-homepage.md), Revision 2 ("Stop the line").
 ## Success criteria
 
 1. On page load, with no interaction, the drawing plays all seven scenes and loops at
-   least twice. An e2e test waits two loop lengths and checks the scene marker cycles
-   1 → 6 → 1.
+   least twice. An e2e test steps the page clock and checks that each scene follows the
+   one before for two full loops. It checks order, not exact timings, because
+   Playwright's fake clock also ticks in real time.
 2. The homepage has no "Stop the machine", "Skip to the end" or "Stop it again" control.
 3. The pause button stops all motion within one frame, and play resumes from the same
    scene. e2e test: after pause, `document.getAnimations()` inside the drawing reports
