@@ -224,6 +224,13 @@ CI runs lint, typecheck, unit, build and e2e on every push and PR.
   settles.
 - Push and email notifications, multiple plants/tenants, inventory management.
 
+## Changes since V1
+
+Shipped changes are described in delta specs next to this file:
+[SPEC-homepage.md](SPEC-homepage.md), [SPEC-car-plant.md](SPEC-car-plant.md) and
+[SPEC-role-flow.md](SPEC-role-flow.md). The roles are Mechanic, Parts desk, Runner and
+Field expert, and each screen says who acts next.
+
 ## Decisions (resolved questions)
 
 1. Domain: factory shopfloor reframe.

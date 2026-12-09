@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CURRENT_TECHNICIAN } from "@/lib/catalog/data";
 import { cn } from "@/lib/utils";
 
 const TABS = [
@@ -12,7 +11,7 @@ const TABS = [
 
 function Tabs({ activeHref }: { activeHref?: string }) {
   return (
-    <div className="flex flex-wrap items-end justify-between gap-3 border-b border-line">
+    <div className="border-b border-line">
       <nav aria-label="Mechanic">
         <ul className="-mb-px flex gap-6">
           {TABS.map((tab) => {
@@ -34,7 +33,6 @@ function Tabs({ activeHref }: { activeHref?: string }) {
           })}
         </ul>
       </nav>
-      <p className="pb-2.5 text-sm text-muted">Signed in as {CURRENT_TECHNICIAN.name}</p>
     </div>
   );
 }

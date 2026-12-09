@@ -1,16 +1,15 @@
 "use client";
 
-import { AlertTriangle, ChevronRight, Inbox } from "lucide-react";
+import { ChevronRight, Inbox } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { EmptyState, ErrorState, LoadingBlock } from "@/components/ui/states";
-import { StatusBadge } from "@/components/ui/status-badge";
 import { useOrders } from "@/lib/api/hooks";
-import { CURRENT_TECHNICIAN, getLine } from "@/lib/catalog/data";
+import { CURRENT_TECHNICIAN } from "@/lib/catalog/data";
 import { isClosed } from "@/lib/domain/order-machine";
 import type { Order } from "@/lib/domain/schemas";
 import { useNow } from "@/lib/use-now";
-import { formatAge } from "@/lib/utils";
+import { RequestSummary } from "./request-summary";
 
 export function MyRequests() {
   const orders = useOrders();
@@ -70,40 +69,24 @@ function RequestList({
 }) {
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="text-sm font-semibold tracking-wide text-muted uppercase">
-        {title} <span className="font-normal">({orders.length})</span>
+      <h2 className="text-lg font-semibold">
+        {title} <span className="font-normal text-muted">({orders.length})</span>
       </h2>
       {orders.length === 0 ? (
         <p className="text-sm text-muted">{emptyText}</p>
       ) : (
-        <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
+        <ul className="flex flex-col gap-3">
           {orders.map((order) => (
             <li key={order.id}>
               <Link
                 href={`/requests/${order.id}`}
-                className="flex items-center gap-4 px-4 py-3 transition-colors hover:bg-surface-2"
+                className="block rounded-xl transition-colors [&>*]:hover:bg-surface-2"
               >
-                <div className="flex min-w-0 flex-1 flex-col gap-1">
-                  <p className="flex items-center gap-2 font-medium">
-                    {order.urgency === "machine_down" && (
-                      <AlertTriangle
-                        aria-label="Machine down"
-                        className="size-4 shrink-0 text-danger"
-                      />
-                    )}
-                    <span className="truncate">
-                      {order.partName}
-                      {order.quantity > 1 && ` × ${order.quantity}`}
-                    </span>
-                  </p>
-                  <p className="truncate text-sm text-muted">
-                    <span className="font-mono">{order.id}</span> ·{" "}
-                    {getLine(order.location.lineId)?.name}, {order.location.station}
-                    {now && ` · ${formatAge(order.createdAt, now)} ago`}
-                  </p>
-                </div>
-                <StatusBadge status={order.status} short className="hidden sm:inline-flex" />
-                <ChevronRight aria-hidden className="size-4 shrink-0 text-muted" />
+                <RequestSummary
+                  order={order}
+                  now={isClosed(order) ? undefined : now}
+                  action={<ChevronRight aria-hidden className="size-5 text-muted max-sm:hidden" />}
+                />
               </Link>
             </li>
           ))}

@@ -3,17 +3,8 @@ import type { DeliveryMethod, ExpertStage, OrderStatus, Urgency } from "./schema
 
 /** User-facing wording, kept apart from the rules so copy edits never touch logic. */
 
+/** One word per status, used on every screen so nobody has to learn two names for it. */
 export const STATUS_LABEL: Record<OrderStatus, string> = {
-  requested: "Waiting for approval",
-  approved: "Approved",
-  picking: "Being picked",
-  in_transit: "On the way",
-  delivered: "Delivered",
-  cancelled: "Cancelled",
-};
-
-/** Short form for dense tables and filters. */
-export const STATUS_SHORT: Record<OrderStatus, string> = {
   requested: "Requested",
   approved: "Approved",
   picking: "Picking",
@@ -27,9 +18,16 @@ export const URGENCY_LABEL: Record<Urgency, string> = {
   planned: "Planned",
 };
 
+/** Who brings the part, named by role so it matches the role switcher. */
 export const DELIVERY_LABEL: Record<DeliveryMethod, string> = {
   runner: "Runner",
-  expert: "Runner + field expert",
+  expert: "Field expert",
+};
+
+/** The delivery choice as the mechanic reads it in the request form. */
+export const DELIVERY_OPTION: Record<DeliveryMethod, string> = {
+  runner: "A runner drops it off",
+  expert: "A field expert brings and installs it",
 };
 
 export const DELIVERY_ETA: Record<DeliveryMethod, string> = {
@@ -39,7 +37,7 @@ export const DELIVERY_ETA: Record<DeliveryMethod, string> = {
 
 export const EXPERT_STAGE_LABEL: Record<ExpertStage, string> = {
   accepted: "Job accepted",
-  picked_up: "Part collected from the crib",
+  picked_up: "Part collected from the parts desk",
   on_site: "On site, installing",
   completed: "Installed and handed over",
 };

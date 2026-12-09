@@ -61,7 +61,7 @@ export const orderColumns = helper.columns([
   }),
   helper.accessor((o) => DELIVERY_LABEL[o.delivery], {
     id: "delivery",
-    header: "Delivery",
+    header: "Brought by",
     filterFn: "equals",
     sortFn: "alphanumeric",
     enableGlobalFilter: false,

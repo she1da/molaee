@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, within, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { navigationState } from "@/tests/navigation-mock";
@@ -48,9 +48,27 @@ describe("RoleNav", () => {
   it("marks the mechanic role current on request pages", () => {
     navigationState.pathname = "/requests/PR-1010";
     render(<RoleNav />);
-    expect(screen.getByRole("link", { name: "Mechanic" })).toHaveAttribute("aria-current", "page");
-    expect(screen.getByRole("link", { name: "Parts desk" })).not.toHaveAttribute("aria-current");
+    expect(screen.getByRole("link", { name: /^Mechanic/ })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: /^Parts desk/ })).not.toHaveAttribute("aria-current");
     navigationState.pathname = "/";
+  });
+
+  it("lists the roles in the order a request moves, with two people on the last step", () => {
+    render(<RoleNav />);
+    const nav = screen.getByRole("navigation", { name: "Role" });
+    const names = within(nav)
+      .getAllByRole("link")
+      .map((link) => link.textContent);
+    expect(names).toEqual([
+      "Mechanic asks",
+      "Parts desk approves",
+      "Runner delivers",
+      "Field expert installs",
+    ]);
+    const lastStep = within(nav)
+      .getByRole("link", { name: /^Runner/ })
+      .closest("ol > li");
+    expect(lastStep).toHaveTextContent(/^3.*Runner.*or.*Field expert/);
   });
 });
 

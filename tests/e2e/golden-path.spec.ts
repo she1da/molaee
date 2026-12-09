@@ -8,7 +8,12 @@ test("a stopped machine gets its part installed by an expert @mobile", async ({ 
     line: "Line 4 · Packaging",
     station: "Molder",
   });
-  await expect(page.getByText("Waiting for approval").first()).toBeVisible();
+  await expect(page.getByText("Requested").first()).toBeVisible();
+
+  // Mechanic: the request is listed under its ID, and says whose move it is.
+  await page.goto("/requests");
+  const mine = page.getByRole("link", { name: new RegExp(id) });
+  await expect(mine).toContainText("Next: Parts desk approves it");
 
   // Parts desk: approve and assign a qualified expert.
   await openOnBoard(page, id, /Gear pump 16 cc\/rev/);
@@ -23,12 +28,13 @@ test("a stopped machine gets its part installed by an expert @mobile", async ({ 
   // Field expert: work the job to completion.
   await page.goto("/expert");
   await expect(page.getByLabel("Working as")).toHaveValue("exp-lena");
-  const job = page.getByRole("heading", { name: "Gear pump 16 cc/rev" });
-  await expect(job).toBeVisible();
+  const needsYou = page.getByRole("region", { name: /Needs you now/ });
+  await expect(needsYou.getByText(id)).toBeVisible();
+  await expect(needsYou).toContainText("Next: Field expert collects the part");
   for (const step of ["I've collected the part", "I'm at the machine", "Mark job complete"]) {
     await page.getByRole("button", { name: step }).click();
   }
-  await expect(page.getByText("No active job")).toBeVisible();
+  await expect(needsYou.getByText("Nothing here yet.")).toBeVisible();
   await waitForStored(page, id, "delivered");
 
   // Mechanic: the request shows as delivered with a full history.
@@ -77,7 +83,7 @@ test("a parts runner collects a part on their own screen and hands it over @mobi
   await panel.getByRole("button", { name: "Start picking" }).click();
   await waitForStored(page, id, "picking");
 
-  // Parts runner.
+  // Runner.
   await page.goto("/runner");
   await page.getByLabel("Working as").selectOption("Mira Hoffmann");
   await page.getByRole("button", { name: new RegExp(`Collect it: .*${id}`) }).click();

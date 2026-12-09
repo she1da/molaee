@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "My requests" };
 export default function RequestsPage() {
   return (
     <div className="flex flex-col gap-5">
-      <h1 className="text-2xl font-semibold tracking-tight">My requests</h1>
+      <h2 className="sr-only">My requests</h2>
       <MyRequests />
     </div>
   );

@@ -293,6 +293,9 @@ export const CURRENT_TECHNICIAN = TECHNICIANS[0];
 
 export const RUNNERS = ["Jonas Weber", "Mira Hoffmann", "Felix Braun"] as const;
 
+/** One person staffs the parts desk in the demo. */
+export const PARTS_DESK_CLERK = "Nadia Ortiz";
+
 const partsById = new Map(PARTS.map((p) => [p.id, p]));
 const linesById = new Map(LINES.map((l) => [l.id, l]));
 const expertsById = new Map(EXPERTS.map((e) => [e.id, e]));

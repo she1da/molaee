@@ -8,7 +8,7 @@ export default function PartsPage() {
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Which part do you need?</h1>
+        <h2 className="text-xl font-semibold tracking-tight">Which part do you need?</h2>
         <p className="text-muted">
           Search by what&apos;s printed on the old part, or by the machine it came from.
         </p>

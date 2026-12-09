@@ -37,9 +37,9 @@ describe("RequestDetail", () => {
     navigationState.searchParams = new URLSearchParams("sent=1");
     await renderDetail("PR-1010");
     expect(await screen.findByText("Request sent")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
-      "Inductive proximity sensor M12",
-    );
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Inductive proximity sensor M12" }),
+    ).toBeInTheDocument();
     expect(screen.getByRole("list", { name: "Progress" })).toBeInTheDocument();
     navigationState.searchParams = new URLSearchParams();
   });

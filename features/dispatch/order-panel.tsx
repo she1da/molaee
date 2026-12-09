@@ -50,7 +50,7 @@ export function OrderPanel({ order }: { order: Order }) {
         <dd>{technicianName(order.requestedBy)}</dd>
         <dt className="text-muted">Urgency</dt>
         <dd>{URGENCY_LABEL[order.urgency]}</dd>
-        <dt className="text-muted">Delivery</dt>
+        <dt className="text-muted">Brought by</dt>
         <dd>{DELIVERY_LABEL[order.delivery]}</dd>
         {order.expertId && (
           <>

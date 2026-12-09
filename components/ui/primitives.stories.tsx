@@ -46,7 +46,7 @@ export const StatusBadges: Story = {
         <Badge tone="urgent">Machine down</Badge>
         <Badge tone="accent">
           <HardHat aria-hidden />
-          Expert install
+          Needs field expert
         </Badge>
         <Badge tone="good">In stock · 24</Badge>
         <Badge tone="warn">Low stock · 2</Badge>
@@ -106,8 +106,7 @@ function ChoiceDemo() {
           value: "expert",
           title: (
             <span className="flex items-center gap-2">
-              <HardHat aria-hidden className="size-4" />
-              Runner + field expert
+              <HardHat aria-hidden className="size-4" />A field expert brings and installs it
             </span>
           ),
           aside: <Badge tone="accent">Recommended</Badge>,

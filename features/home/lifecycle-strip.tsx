@@ -1,15 +1,13 @@
 import { StatusDot } from "@/components/ui/status-badge";
 import { STATUS_LABEL } from "@/lib/domain/labels";
-import type { OrderStatus } from "@/lib/domain/schemas";
+import { FLOW_STEPS } from "@/lib/domain/flow";
 import { Doodle } from "./doodles";
-
-const FLOW: OrderStatus[] = ["requested", "approved", "picking", "in_transit", "delivered"];
 
 /** The path every request follows, sketched as circled steps joined by pen arrows. */
 export function LifecycleStrip() {
   return (
     <ol className="grid gap-4 sm:grid-cols-5 sm:gap-2">
-      {FLOW.map((status, i) => (
+      {FLOW_STEPS.map((status, i) => (
         <li
           key={status}
           className="relative flex items-center gap-3 sm:flex-col sm:gap-2 sm:text-center"

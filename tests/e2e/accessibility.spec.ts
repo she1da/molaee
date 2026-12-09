@@ -11,8 +11,8 @@ const ROUTES: { path: string; ready: (page: Page) => Promise<void> }[] = [
   { path: "/requests", ready: (p) => expect(p.getByText("In progress")).toBeVisible() },
   { path: "/requests/PR-1004", ready: (p) => expect(p.getByText("Progress")).toBeVisible() },
   { path: "/dispatch", ready: (p) => expect(p.getByRole("table")).toBeVisible() },
-  { path: "/expert", ready: (p) => expect(p.getByText("My active jobs")).toBeVisible() },
-  { path: "/runner", ready: (p) => expect(p.getByText("Ready to collect")).toBeVisible() },
+  { path: "/expert", ready: (p) => expect(p.getByText("Needs you now")).toBeVisible() },
+  { path: "/runner", ready: (p) => expect(p.getByText("Ready for you at the parts desk")).toBeVisible() },
 ];
 
 /** Scroll the homepage so every doodle draws, play stop-the-line to the end, let motion finish. */
@@ -146,7 +146,7 @@ test.describe("glove mode", () => {
     // Set by the inline head script on reload, before React hydrates.
     await page.reload({ waitUntil: "commit" });
     await expect(page.locator("html")).toHaveAttribute("data-glove", "");
-    await expect(page.getByText("Ready to collect")).toBeVisible();
+    await expect(page.getByText("Ready for you at the parts desk")).toBeVisible();
 
     const small = await page
       .locator("main button:visible, main select:visible, main input:not([type=checkbox]):visible")

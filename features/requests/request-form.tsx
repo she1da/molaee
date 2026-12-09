@@ -20,7 +20,7 @@ import { ChoiceCards } from "@/components/ui/choice-cards";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import { useCreateOrder } from "@/lib/api/hooks";
 import { getLine, LINES } from "@/lib/catalog/data";
-import { DELIVERY_ETA, DELIVERY_LABEL, URGENCY_LABEL } from "@/lib/domain/labels";
+import { DELIVERY_ETA, DELIVERY_LABEL, DELIVERY_OPTION, URGENCY_LABEL } from "@/lib/domain/labels";
 import {
   MAX_NOTE_LENGTH,
   MAX_QUANTITY,
@@ -104,9 +104,9 @@ export function RequestForm({ part }: { part: Part }) {
     return (
       <div className="flex flex-col items-start gap-2">
         <PackageX aria-hidden className="size-7 text-danger" />
-        <h2 className="text-lg font-semibold">Out of stock in the crib</h2>
+        <h2 className="text-lg font-semibold">Out of stock at the parts desk</h2>
         <p className="text-sm text-muted">
-          This part can&apos;t be requested right now. Call the parts crib on extension 2210 to
+          This part can&apos;t be requested right now. Call the parts desk on extension 2210 to
           check for a replacement or a supplier order.
         </p>
       </div>
@@ -257,7 +257,7 @@ export function RequestForm({ part }: { part: Part }) {
                       ) : (
                         <HardHat aria-hidden className="size-4" />
                       )}
-                      {DELIVERY_LABEL[method]}
+                      {DELIVERY_OPTION[method]}
                     </span>
                   ),
                   aside:
@@ -266,8 +266,8 @@ export function RequestForm({ part }: { part: Part }) {
                     ) : undefined,
                   description:
                     method === "runner"
-                      ? `A runner brings the part to the station, ${DELIVERY_ETA.runner}. You install it.`
-                      : `A field expert brings it and installs it with you, ${DELIVERY_ETA.expert}.`,
+                      ? `To your station, ${DELIVERY_ETA.runner}. You install it.`
+                      : `They install it with you, ${DELIVERY_ETA.expert}.`,
                 }))}
               />
             )}
@@ -299,7 +299,7 @@ export function RequestForm({ part }: { part: Part }) {
           <dd className={cn(values.urgency === "machine_down" && "font-medium text-danger")}>
             {URGENCY_LABEL[values.urgency]}
           </dd>
-          <dt className="text-muted">Delivery</dt>
+          <dt className="text-muted">Brought by</dt>
           <dd>
             {DELIVERY_LABEL[values.delivery]}, {DELIVERY_ETA[values.delivery]}
           </dd>

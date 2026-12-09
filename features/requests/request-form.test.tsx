@@ -60,9 +60,11 @@ describe("RequestForm", () => {
     await user.click(screen.getByRole("button", { name: "Continue" }));
     await user.click(await screen.findByRole("button", { name: "Continue" }));
 
-    expect(await screen.findByRole("radio", { name: "Runner + field expert" })).toBeChecked();
+    expect(
+      await screen.findByRole("radio", { name: "A field expert brings and installs it" }),
+    ).toBeChecked();
     expect(screen.getByText("Recommended")).toBeInTheDocument();
-    await user.click(screen.getByRole("radio", { name: "Runner" }));
+    await user.click(screen.getByRole("radio", { name: "A runner drops it off" }));
     expect(screen.getByRole("note")).toHaveTextContent(/normally needs an expert/);
   });
 
@@ -95,7 +97,9 @@ describe("RequestForm", () => {
 
   it("explains instead of showing a form when the part is out of stock", () => {
     renderWithQuery(<RequestForm part={part("proportional-valve-43")} />);
-    expect(screen.getByRole("heading", { name: "Out of stock in the crib" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Out of stock at the parts desk" }),
+    ).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Continue" })).not.toBeInTheDocument();
   });
 });

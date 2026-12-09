@@ -1,4 +1,4 @@
-import { STATUS_LABEL, STATUS_SHORT } from "@/lib/domain/labels";
+import { STATUS_LABEL } from "@/lib/domain/labels";
 import type { OrderStatus } from "@/lib/domain/schemas";
 import { cn } from "@/lib/utils";
 
@@ -11,7 +11,8 @@ const STYLE: Record<OrderStatus, string> = {
   cancelled: "bg-(--st-cancelled-bg) text-(--st-cancelled)",
 };
 
-const DOT: Record<OrderStatus, string> = {
+/** Solid colour per status, for dots and step markers. */
+export const STATUS_DOT: Record<OrderStatus, string> = {
   requested: "bg-(--st-requested)",
   approved: "bg-(--st-approved)",
   picking: "bg-(--st-picking)",
@@ -22,19 +23,14 @@ const DOT: Record<OrderStatus, string> = {
 
 export function StatusDot({ status, className }: { status: OrderStatus; className?: string }) {
   return (
-    <span aria-hidden className={cn("inline-block size-2 rounded-full", DOT[status], className)} />
+    <span
+      aria-hidden
+      className={cn("inline-block size-2 rounded-full", STATUS_DOT[status], className)}
+    />
   );
 }
 
-export function StatusBadge({
-  status,
-  short = false,
-  className,
-}: {
-  status: OrderStatus;
-  short?: boolean;
-  className?: string;
-}) {
+export function StatusBadge({ status, className }: { status: OrderStatus; className?: string }) {
   return (
     <span
       className={cn(
@@ -44,7 +40,7 @@ export function StatusBadge({
       )}
     >
       <StatusDot status={status} />
-      {short ? STATUS_SHORT[status] : STATUS_LABEL[status]}
+      {STATUS_LABEL[status]}
     </span>
   );
 }

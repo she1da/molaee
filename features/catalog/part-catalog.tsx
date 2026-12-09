@@ -116,7 +116,7 @@ function PartCard({ part }: { part: Part }) {
         {part.requiresExpert && (
           <Badge tone="accent">
             <HardHat aria-hidden />
-            Expert install
+            Needs field expert
           </Badge>
         )}
       </div>

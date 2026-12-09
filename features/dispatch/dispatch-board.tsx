@@ -19,7 +19,7 @@ import { Sheet } from "@/components/ui/sheet";
 import { EmptyState, ErrorState, LoadingBlock } from "@/components/ui/states";
 import { StatusBadge, StatusDot } from "@/components/ui/status-badge";
 import { useOrders } from "@/lib/api/hooks";
-import { DELIVERY_LABEL, STATUS_SHORT, URGENCY_LABEL } from "@/lib/domain/labels";
+import { DELIVERY_LABEL, STATUS_LABEL, URGENCY_LABEL } from "@/lib/domain/labels";
 import { byPriority, isUrgent } from "@/lib/domain/priority";
 import type { Order, OrderStatus } from "@/lib/domain/schemas";
 import { useNow } from "@/lib/use-now";
@@ -133,7 +133,7 @@ function OrderGrid({
             >
               <span className="flex items-center gap-1.5 text-xs text-muted">
                 <StatusDot status={status} />
-                {STATUS_SHORT[status]}
+                {STATUS_LABEL[status]}
               </span>
               <span className="text-lg font-semibold tabular-nums md:text-2xl">
                 {counts[status]}
@@ -168,17 +168,17 @@ function OrderGrid({
             <option value="">All statuses</option>
             {STATUSES.map((s) => (
               <option key={s} value={s}>
-                {STATUS_SHORT[s]}
+                {STATUS_LABEL[s]}
               </option>
             ))}
           </Select>
           <Select
-            aria-label="Delivery"
+            aria-label="Brought by"
             value={filterValue("delivery")}
             onChange={(e) => setFilter("delivery", e.target.value)}
             className="md:w-48"
           >
-            <option value="">All deliveries</option>
+            <option value="">Brought by anyone</option>
             {Object.values(DELIVERY_LABEL).map((label) => (
               <option key={label}>{label}</option>
             ))}
@@ -313,7 +313,7 @@ function OrderGrid({
                         <DeliveryLabel order={order} />
                       </td>
                       <td className="px-3 py-2.5">
-                        <StatusBadge status={order.status} short />
+                        <StatusBadge status={order.status} />
                       </td>
                       <td className="px-3 py-2.5 whitespace-nowrap text-muted tabular-nums">
                         {now ? formatAge(order.createdAt, now) : "–"}
@@ -342,7 +342,7 @@ function OrderGrid({
                       {order.partName}
                       {order.quantity > 1 && ` × ${order.quantity}`}
                     </span>
-                    <StatusBadge status={order.status} short />
+                    <StatusBadge status={order.status} />
                   </span>
                   <span className="text-sm text-muted">
                     <span className="font-mono">{order.id}</span> · {order.location.station}
@@ -372,7 +372,7 @@ function DeliveryLabel({ order }: { order: Order }) {
   return (
     <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
       <Icon aria-hidden className="size-3.5 text-muted" />
-      {order.delivery === "expert" ? "Expert" : "Runner"}
+      {DELIVERY_LABEL[order.delivery]}
     </span>
   );
 }

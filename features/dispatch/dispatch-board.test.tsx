@@ -44,8 +44,8 @@ describe("DispatchBoard", () => {
 
   it("combines search and delivery filters, and shows an empty state", async () => {
     const { user } = await renderBoard();
-    await user.selectOptions(screen.getByLabelText("Delivery"), "Runner + field expert");
-    expect(bodyRows().every((row) => row.textContent?.includes("Expert"))).toBe(true);
+    await user.selectOptions(screen.getByLabelText("Brought by"), "Field expert");
+    expect(bodyRows().every((row) => row.textContent?.includes("Field expert"))).toBe(true);
 
     await user.type(screen.getByRole("searchbox", { name: "Search requests" }), "Molder");
     expect(bodyRows()).toHaveLength(1);

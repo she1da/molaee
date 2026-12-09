@@ -50,13 +50,13 @@ const SCREENS: {
   {
     name: "runner",
     path: "/runner",
-    ready: (p) => expect(p.getByText("Ready to collect")).toBeVisible(),
+    ready: (p) => expect(p.getByText("Ready for you at the parts desk")).toBeVisible(),
   },
   {
     name: "expert-dark",
     path: "/expert",
     prefs: { theme: "dark" },
-    ready: (p) => expect(p.getByText("My active jobs")).toBeVisible(),
+    ready: (p) => expect(p.getByText("Needs you now")).toBeVisible(),
   },
   {
     name: "parts-desk-glove",

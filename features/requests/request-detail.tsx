@@ -85,10 +85,10 @@ export function RequestDetail({ params }: { params: Promise<{ requestId: string 
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="font-mono text-sm text-muted">{order.id}</p>
-          <h1 className="text-2xl font-semibold tracking-tight">
+          <h2 className="text-2xl font-semibold tracking-tight">
             {order.partName}
             {order.quantity > 1 && ` × ${order.quantity}`}
-          </h1>
+          </h2>
         </div>
         <StatusBadge status={order.status} className="text-sm" />
       </div>
@@ -107,7 +107,7 @@ export function RequestDetail({ params }: { params: Promise<{ requestId: string 
             </dd>
             <dt className="text-muted">Urgency</dt>
             <dd>{URGENCY_LABEL[order.urgency]}</dd>
-            <dt className="text-muted">Delivery</dt>
+            <dt className="text-muted">Brought by</dt>
             <dd>
               {DELIVERY_LABEL[order.delivery]}
               {!isClosed(order) && (

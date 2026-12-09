@@ -25,7 +25,7 @@ describe("PartCatalog", () => {
     render(<PartCatalog parts={PARTS} />);
     const link = screen.getByRole("link", { name: /Gear pump 16 cc\/rev/ });
     expect(link).toHaveAttribute("href", "/parts/hydraulic-pump-16cc");
-    expect(link).toHaveTextContent("Expert install");
+    expect(link).toHaveTextContent("Needs field expert");
     expect(link).toHaveTextContent("Low stock · 1");
     expect(screen.getByRole("link", { name: /FRL unit/ })).toHaveTextContent("Out of stock");
   });
