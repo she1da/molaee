@@ -62,8 +62,8 @@ export default async function PartPage({ params }: PageProps<"/parts/[partId]">)
             <div className="flex gap-3 rounded-lg bg-accent/15 p-3 text-sm ring-1 ring-accent/50 ring-inset">
               <HardHat aria-hidden className="size-5 shrink-0" />
               <p>
-                <strong className="font-semibold">Installation needs a field expert.</strong>{" "}
-                We&apos;ll suggest sending one with the part.
+                <strong className="font-semibold">Installation needs a field expert.</strong> A
+                field expert brings it and installs it with you.
               </p>
             </div>
           )}

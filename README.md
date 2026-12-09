@@ -30,7 +30,7 @@ Switch on **Simulate activity** to watch other mechanics' requests come in and m
 - **Urgency drives the board.** A _Machine down_ request that nobody has approved yet is highlighted and pinned to the top, with the longest wait first. Sorting by any column is one click away, and one more click returns to priority order.
 - **Ask for what's on the part.** Search matches the part name, the part number printed on the old part, or the machine it came from.
 - **One question per step.** The request form asks _where_, _how urgent_ and _how it should arrive_, then shows a review before sending. Each step is checked before you can continue, and Enter never sends early.
-- **Safe defaults.** Parts that need a specialist preselect the field expert. Choosing a runner instead shows a warning. The parts desk can only assign experts with the right skills.
+- **Safe defaults.** Parts that need a specialist always go with a field expert, who brings and installs them; the form and the API both enforce it. Any other part can be carried by a runner or by a field expert passing by. The parts desk can only assign experts with the right skills.
 - **Glove mode for the shop floor.** People on the line wear gloves, have dirty hands and often read the screen from a step away. The hand button in the header makes all text 25 % larger and every button, field and tab at least 60 px tall. It's the same approach I've used designing for older adults: big targets, large type, nothing that needs a precise tap. It loads before the first paint, so there's no flash of the small layout, and it's remembered across visits.
 - **Only valid actions.** The parts desk panel shows only the actions the order's status allows. Cancelling asks for a reason, and the mechanic sees it.
 

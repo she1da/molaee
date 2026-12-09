@@ -1,4 +1,4 @@
-import type { Category, Expert, Line, Part } from "@/lib/domain/schemas";
+import type { Category, DeliveryMethod, Expert, Line, Part } from "@/lib/domain/schemas";
 
 /**
  * Reference data. It is static, so server components can render the catalog without
@@ -306,6 +306,22 @@ export const getExpert = (id: string) => expertsById.get(id);
 export const technicianName = (id: string) => TECHNICIANS.find((t) => t.id === id)?.name ?? id;
 
 export const categoryLabel = (id: Category) => CATEGORIES.find((c) => c.id === id)?.label ?? id;
+
+/**
+ * How a part may reach the machine. A part that needs a specialist always goes with a field
+ * expert, who brings and installs it. Any other part can go with a runner or an expert.
+ */
+export function deliveryOptions(part: Pick<Part, "requiresExpert">): DeliveryMethod[] {
+  return part.requiresExpert ? ["expert"] : ["runner", "expert"];
+}
+
+/**
+ * Who is carrying a runner delivery. Anyone can carry a part that needs no installing, so a
+ * field expert passing by may take one too.
+ */
+export function carrierRole(name: string): "Runner" | "Field expert" {
+  return EXPERTS.some((e) => e.name === name) ? "Field expert" : "Runner";
+}
 
 /** Experts whose skills cover the part's category. */
 export function expertsFor(partId: string): Expert[] {

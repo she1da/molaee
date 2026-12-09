@@ -86,7 +86,7 @@ export function RunnerRuns() {
             Collect a part below and it stays here until you drop it off.
           </EmptyState>
         ) : (
-          carrying.map((order) => <Carrying key={order.id} order={order} />)
+          carrying.map((order) => <CarryingCard key={order.id} order={order} />)
         )}
       </RoleSection>
 
@@ -96,7 +96,9 @@ export function RunnerRuns() {
             Parts show up here as soon as the parts desk starts picking a runner delivery.
           </EmptyState>
         ) : (
-          ready.map((order) => <Ready key={order.id} order={order} runner={runner} now={now} />)
+          ready.map((order) => (
+            <CollectCard key={order.id} order={order} carrier={runner} now={now} />
+          ))
         )}
       </RoleSection>
 
@@ -121,7 +123,16 @@ function ErrorLine({ error }: { error: Error | null }) {
   );
 }
 
-function Ready({ order, runner, now }: { order: Order; runner: string; now: Date | null }) {
+/** A runner delivery waiting at the parts desk. `carrier` is whoever takes it: a runner or an expert. */
+export function CollectCard({
+  order,
+  carrier,
+  now,
+}: {
+  order: Order;
+  carrier: string;
+  now: Date | null;
+}) {
   const mutation = useOrderAction(order.id);
   return (
     <RequestSummary
@@ -131,7 +142,7 @@ function Ready({ order, runner, now }: { order: Order; runner: string; now: Date
         <Button
           variant="accent"
           disabled={mutation.isPending}
-          onClick={() => mutation.mutate({ type: "dispatch", runner })}
+          onClick={() => mutation.mutate({ type: "dispatch", runner: carrier })}
           aria-label={`Collect it: ${order.partName}, ${order.id}`}
         >
           <PackageCheck aria-hidden />
@@ -144,7 +155,8 @@ function Ready({ order, runner, now }: { order: Order; runner: string; now: Date
   );
 }
 
-function Carrying({ order }: { order: Order }) {
+/** A part on its way to the mechanic, with directions, a call button and the handover. */
+export function CarryingCard({ order }: { order: Order }) {
   const mutation = useOrderAction(order.id);
   const mechanic = mechanicContact(order);
   return (

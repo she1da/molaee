@@ -89,6 +89,20 @@ describe("createOrder", () => {
     ).rejects.toThrow(/only 1 in stock/i);
   });
 
+  it("sends parts that need a specialist with a field expert, never a runner", async () => {
+    const api = createApi({ storage, now });
+    await expect(
+      api.createOrder({ ...validRequest, partId: "hydraulic-pump-16cc", quantity: 1 }),
+    ).rejects.toMatchObject({ code: "invalid", message: expect.stringMatching(/field expert/) });
+    const order = await api.createOrder({
+      ...validRequest,
+      partId: "hydraulic-pump-16cc",
+      quantity: 1,
+      delivery: "expert",
+    });
+    expect(order.delivery).toBe("expert");
+  });
+
   it("rejects unknown parts and invalid input", async () => {
     const api = createApi({ storage, now });
     await expect(api.createOrder({ ...validRequest, partId: "nope" })).rejects.toBeInstanceOf(

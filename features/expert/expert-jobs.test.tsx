@@ -43,6 +43,27 @@ describe("ExpertJobs", () => {
     expect(screen.getByRole("heading", { name: "Done recently" })).toBeInTheDocument();
   });
 
+  it("lets an expert carry a part that needs no installing, like a runner", async () => {
+    const { user } = renderWithQuery(<ExpertJobs />);
+    expect(await needsYouIsEmpty()).toBeInTheDocument();
+
+    const deliveries = screen.getByRole("region", { name: /Deliveries you can take/ });
+    await user.click(within(deliveries).getByRole("button", { name: /Collect it: Contactor/ }));
+
+    const active = await screen.findByRole("region", { name: /Needs you now/ });
+    expect(await within(active).findByText("Next: Field expert drops it off")).toBeInTheDocument();
+    expect(within(active).getByRole("link", { name: /^Directions to / })).toBeInTheDocument();
+    await user.click(within(active).getByRole("button", { name: /Mark delivered/ }));
+
+    expect(await needsYouIsEmpty()).toBeInTheDocument();
+    await waitFor(() => {
+      const order = stored()?.orders.find((o) => o.partId === "contactor-32a");
+      expect(order?.status).toBe("delivered");
+      expect(order?.runner).toBe("Lena Vogt");
+    });
+    expect(await screen.findByText(/^Delivered /)).toBeInTheDocument();
+  });
+
   it("switches the working expert and remembers the choice", async () => {
     const { user } = renderWithQuery(
       <>

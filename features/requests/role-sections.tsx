@@ -35,7 +35,8 @@ export function DoneList({
   id: string;
   orders: Order[];
   doneAt: (order: Order) => string | undefined;
-  verb: string;
+  /** "Installed", "Delivered": a word, or one per order when a list mixes both. */
+  verb: string | ((order: Order) => string);
 }) {
   if (orders.length === 0) return null;
   return (
@@ -55,7 +56,7 @@ export function DoneList({
               </span>
               {at && (
                 <span className="text-muted">
-                  {verb} {formatClock(at)}
+                  {typeof verb === "function" ? verb(order) : verb} {formatClock(at)}
                 </span>
               )}
             </li>

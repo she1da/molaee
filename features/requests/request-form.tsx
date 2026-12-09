@@ -14,13 +14,12 @@ import {
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { Controller, useForm, useWatch, type FieldPath } from "react-hook-form";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ChoiceCards } from "@/components/ui/choice-cards";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import { Skeleton } from "@/components/ui/states";
 import { useCreateOrder } from "@/lib/api/hooks";
-import { getLine, LINES } from "@/lib/catalog/data";
+import { deliveryOptions, getLine, LINES } from "@/lib/catalog/data";
 import { DELIVERY_ETA, DELIVERY_LABEL, DELIVERY_OPTION, URGENCY_LABEL } from "@/lib/domain/labels";
 import {
   MAX_NOTE_LENGTH,
@@ -38,11 +37,14 @@ const STEPS = [
   { title: "Check and send", fields: [] },
 ] as const satisfies readonly { title: string; fields: readonly FieldPath<NewOrder>[] }[];
 
-/** The shared request schema, plus this part's stock limit. */
+/** The shared request schema, plus this part's stock limit and who may bring it. */
 function schemaFor(part: Part) {
   return newOrderSchema.extend({
     quantity: newOrderSchema.shape.quantity.refine((q) => q <= part.stock, {
       message: `Only ${part.stock} in stock`,
+    }),
+    delivery: newOrderSchema.shape.delivery.refine((d) => deliveryOptions(part).includes(d), {
+      message: "This part must be brought and installed by a field expert",
     }),
   });
 }
@@ -250,7 +252,22 @@ export function RequestForm({ part }: { part: Part }) {
         </div>
       )}
 
-      {step === 2 && (
+      {step === 2 && part.requiresExpert && (
+        <div className="flex flex-col gap-3">
+          <div className="flex items-start gap-3 rounded-xl border border-primary p-4 ring-2 ring-primary/25">
+            <HardHat aria-hidden className="mt-0.5 size-5 shrink-0" />
+            <div className="flex flex-col gap-0.5">
+              <p className="font-medium">{DELIVERY_OPTION.expert}</p>
+              <p className="text-sm text-muted">
+                This part needs a specialist to install, so a field expert brings it and installs it
+                with you, {DELIVERY_ETA.expert}.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {step === 2 && !part.requiresExpert && (
         <div className="flex flex-col gap-3">
           <span id={ids.delivery} className="sr-only">
             Delivery method
@@ -275,10 +292,6 @@ export function RequestForm({ part }: { part: Part }) {
                       {DELIVERY_OPTION[method]}
                     </span>
                   ),
-                  aside:
-                    method === "expert" && part.requiresExpert ? (
-                      <Badge tone="accent">Recommended</Badge>
-                    ) : undefined,
                   description:
                     method === "runner"
                       ? `To your station, ${DELIVERY_ETA.runner}. You install it.`
@@ -287,16 +300,6 @@ export function RequestForm({ part }: { part: Part }) {
               />
             )}
           />
-          {part.requiresExpert && values.delivery === "runner" && (
-            <p
-              className="flex gap-2 rounded-lg bg-accent/15 p-3 text-sm ring-1 ring-accent/50 ring-inset"
-              role="note"
-            >
-              <HardHat aria-hidden className="size-4 shrink-0" />
-              This part normally needs an expert to install. Only choose a runner if you&apos;re
-              certified for it.
-            </p>
-          )}
         </div>
       )}
 

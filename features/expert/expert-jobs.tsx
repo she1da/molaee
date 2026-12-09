@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, ClipboardCheck, HardHat, Hand } from "lucide-react";
+import { ArrowRight, ClipboardCheck, HardHat, Hand, Package } from "lucide-react";
 import { useId } from "react";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/field";
@@ -8,6 +8,13 @@ import { EmptyState, ErrorState, LoadingBlock } from "@/components/ui/states";
 import { OrderTimeline } from "@/features/requests/order-timeline";
 import { RequestSummary } from "@/features/requests/request-summary";
 import { DoneList, RoleSection } from "@/features/requests/role-sections";
+import {
+  CarryingCard,
+  CollectCard,
+  deliveredBy,
+  onTheWay,
+  readyToCollect,
+} from "@/features/runner/runner-runs";
 import { useOrderAction, useOrders } from "@/lib/api/hooks";
 import { CallButton, DirectionsButton } from "@/features/requests/contact-actions";
 import { mechanicContact } from "@/lib/catalog/contacts";
@@ -78,16 +85,36 @@ export function ExpertJobs() {
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
     .slice(0, 5);
   const open = openJobsFor(expert, orders.data);
+  // Parts that need no installing: anyone can carry them, so an expert on the way may too.
+  const carrying = onTheWay(expert.name, orders.data);
+  const deliveries = readyToCollect(orders.data);
+  const delivered = deliveredBy(expert.name, orders.data);
+  const deliveredAt = (o: Order) =>
+    o.events.findLast((e) =>
+      o.delivery === "expert"
+        ? e.type === "expert" && e.stage === "completed"
+        : e.type === "status" && e.status === "delivered",
+    )?.at;
+  const recent = [...done, ...delivered]
+    .sort((a, b) => (deliveredAt(b) ?? "").localeCompare(deliveredAt(a) ?? ""))
+    .slice(0, 5);
 
   return (
     <div className="flex flex-col gap-8">
-      <RoleSection id="needs-you" title="Needs you now" count={active.length}>
-        {active.length === 0 ? (
+      <RoleSection id="needs-you" title="Needs you now" count={active.length + carrying.length}>
+        {active.length + carrying.length === 0 ? (
           <EmptyState icon={HardHat} title="Nothing here yet.">
             Take one of the jobs below and it stays here until the part is installed.
           </EmptyState>
         ) : (
-          active.map((order) => <ActiveJob key={order.id} order={order} />)
+          <>
+            {active.map((order) => (
+              <ActiveJob key={order.id} order={order} />
+            ))}
+            {carrying.map((order) => (
+              <CarryingCard key={order.id} order={order} />
+            ))}
+          </>
         )}
       </RoleSection>
 
@@ -106,11 +133,28 @@ export function ExpertJobs() {
         )}
       </RoleSection>
 
+      <RoleSection
+        id="deliveries"
+        title="Deliveries you can take on the way"
+        count={deliveries.length}
+      >
+        {deliveries.length === 0 ? (
+          <EmptyState icon={Package} title="Nothing here yet.">
+            Parts that need no installing show up here once the parts desk is picking them. Anyone
+            can carry one, so take it if you&apos;re heading that way.
+          </EmptyState>
+        ) : (
+          deliveries.map((order) => (
+            <CollectCard key={order.id} order={order} carrier={expert.name} now={now} />
+          ))
+        )}
+      </RoleSection>
+
       <DoneList
         id="done-recently"
-        orders={done}
-        doneAt={(o) => o.events.findLast((e) => e.type === "expert" && e.stage === "completed")?.at}
-        verb="Installed"
+        orders={recent}
+        doneAt={deliveredAt}
+        verb={(o) => (o.delivery === "expert" ? "Installed" : "Delivered")}
       />
     </div>
   );

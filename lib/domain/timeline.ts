@@ -1,4 +1,4 @@
-import { getExpert } from "@/lib/catalog/data";
+import { carrierRole, getExpert } from "@/lib/catalog/data";
 import { EXPERT_STAGE_LABEL, STATUS_LABEL } from "./labels";
 import type { ExpertStage, Order, OrderStatus } from "./schemas";
 
@@ -50,7 +50,7 @@ export function timelineSteps(order: Order): TimelineStep[] {
     let detail: string | undefined;
     if (m.kind === "expert" && m.stage === "accepted" && expertName) detail = expertName;
     if (m.kind === "status" && m.status === "in_transit" && order.runner)
-      detail = `Runner: ${order.runner}`;
+      detail = `${carrierRole(order.runner)}: ${order.runner}`;
 
     let state: StepState = "upcoming";
     if (i < lastReached || (i === lastReached && (cancelled || i === path.length - 1)))

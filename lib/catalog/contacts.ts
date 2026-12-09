@@ -1,4 +1,4 @@
-import { getExpert, LINES, technicianName } from "@/lib/catalog/data";
+import { carrierRole, EXPERTS, getExpert, LINES, technicianName } from "@/lib/catalog/data";
 import type { Order } from "@/lib/domain/schemas";
 
 /**
@@ -44,8 +44,11 @@ export function bringerContact(order: Order): (Contact & { role: string }) | nul
     return found ? { ...found, role: "Field expert" } : null;
   }
   if (order.delivery === "runner" && order.runner) {
-    const found = contact(order.runner, order.runner);
-    return found ? { ...found, role: "Runner" } : null;
+    // A field expert may carry a runner delivery; their number is filed under their id.
+    const name = order.runner;
+    const expert = EXPERTS.find((e) => e.name === name);
+    const found = contact(expert?.id ?? name, name);
+    return found ? { ...found, role: carrierRole(name) } : null;
   }
   return null;
 }

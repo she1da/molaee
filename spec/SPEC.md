@@ -38,7 +38,7 @@ Technician
 - T3. Requesting a part is a short multi-step flow:
   1. Choose the location: line and station.
   2. Set the urgency: *Machine down* or *Planned*.
-  3. Choose the delivery: *Runner* (≈20 min) or *Runner + field expert* (≈45 min). The expert option is preselected for parts that need an expert.
+  3. Choose the delivery: *Runner* (≈20 min) or *Runner + field expert* (≈45 min). Parts that need an expert always go with a field expert, with no runner option; any other part can be carried by a runner or by a field expert who collects it.
   4. Review the request and submit it.
 
   Every step validates its input, and the Back button keeps what you entered.

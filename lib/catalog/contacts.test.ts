@@ -37,6 +37,10 @@ describe("contacts", () => {
     expect(
       bringerContact(order({ delivery: "expert", expertId: "exp-lena", status: "picking" })),
     ).toMatchObject({ name: "Lena Vogt", role: "Field expert" });
+    expect(bringerContact(order({ runner: "Lena Vogt" }))).toMatchObject({
+      phone: "+447700900301",
+      role: "Field expert",
+    });
     expect(bringerContact(order({ status: "approved" }))).toBeNull();
   });
 

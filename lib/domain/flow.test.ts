@@ -27,6 +27,15 @@ describe("nextActor", () => {
     expect(nextLine(order(status))).toBe(line);
   });
 
+  it("names a field expert who is carrying a runner delivery", () => {
+    expect(nextLine({ ...order("in_transit"), runner: "Lena Vogt" })).toBe(
+      "Next: Field expert drops it off",
+    );
+    expect(nextLine({ ...order("in_transit"), runner: "Felix Braun" })).toBe(
+      "Next: Runner drops it off",
+    );
+  });
+
   it("asks the parts desk first on expert deliveries too", () => {
     expect(nextLine(order("requested", "expert"))).toBe("Next: Parts desk approves it");
   });

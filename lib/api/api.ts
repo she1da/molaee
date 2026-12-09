@@ -1,6 +1,7 @@
 import { z } from "zod";
 import {
   CURRENT_TECHNICIAN,
+  deliveryOptions,
   expertsFor,
   getLine,
   getPart,
@@ -125,6 +126,8 @@ export function createApi({
     if (!part) throw new ApiError("Unknown part", "invalid");
     if (!line?.stations.includes(data.station)) throw new ApiError("Unknown station", "invalid");
     if (data.quantity > part.stock) throw new ApiError(`Only ${part.stock} in stock`, "invalid");
+    if (!deliveryOptions(part).includes(data.delivery))
+      throw new ApiError("This part must be brought and installed by a field expert", "invalid");
 
     const at = now().toISOString();
     const order: Order = {

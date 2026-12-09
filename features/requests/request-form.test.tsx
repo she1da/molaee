@@ -53,19 +53,36 @@ describe("RequestForm", () => {
     expect(stored()?.orders.length ?? 0).toBe(0);
   });
 
-  it("preselects an expert for parts that need one, and warns if a runner is chosen", async () => {
+  it("only offers a field expert for parts that need one", async () => {
     const { user } = renderWithQuery(<RequestForm part={part("servo-drive-400w")} />);
     await user.selectOptions(screen.getByLabelText("Line"), "line-1");
     await user.selectOptions(screen.getByLabelText("Station"), "Feeder");
     await user.click(screen.getByRole("button", { name: "Continue" }));
     await user.click(await screen.findByRole("button", { name: "Continue" }));
 
+    expect(await screen.findByText("A field expert brings and installs it")).toBeInTheDocument();
+    expect(screen.queryByRole("radio")).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+    await user.click(await screen.findByRole("button", { name: "Send request" }));
+    await waitFor(() =>
+      expect(
+        stored()?.orders.find((o) => o.partId === "servo-drive-400w" && o.status === "requested")
+          ?.delivery,
+      ).toBe("expert"),
+    );
+  });
+
+  it("still lets the mechanic choose for parts anyone can bring", async () => {
+    const { user } = renderWithQuery(<RequestForm part={part("seal-kit-63")} />);
+    await user.selectOptions(screen.getByLabelText("Line"), "line-1");
+    await user.selectOptions(screen.getByLabelText("Station"), "Press 2");
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+    await user.click(await screen.findByRole("button", { name: "Continue" }));
+    expect(await screen.findByRole("radio", { name: "A runner drops it off" })).toBeChecked();
     expect(
-      await screen.findByRole("radio", { name: "A field expert brings and installs it" }),
-    ).toBeChecked();
-    expect(screen.getByText("Recommended")).toBeInTheDocument();
-    await user.click(screen.getByRole("radio", { name: "A runner drops it off" }));
-    expect(screen.getByRole("note")).toHaveTextContent(/normally needs an expert/);
+      screen.getByRole("radio", { name: "A field expert brings and installs it" }),
+    ).toBeEnabled();
   });
 
   it("sends the request after review and opens it", async () => {
