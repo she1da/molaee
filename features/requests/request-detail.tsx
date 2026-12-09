@@ -10,10 +10,12 @@ import { EmptyState, ErrorState, LoadingBlock } from "@/components/ui/states";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { ApiError } from "@/lib/api/api";
 import { useOrder } from "@/lib/api/hooks";
+import { bringerContact } from "@/lib/catalog/contacts";
 import { getLine, getPart } from "@/lib/catalog/data";
 import { DELIVERY_ETA, DELIVERY_LABEL, URGENCY_LABEL } from "@/lib/domain/labels";
 import { isClosed } from "@/lib/domain/order-machine";
 import { formatEuro } from "@/lib/utils";
+import { CallButton } from "./contact-actions";
 import { OrderTimeline } from "./order-timeline";
 
 /** Reads params and search params, so it renders inside <Suspense>. */
@@ -60,6 +62,8 @@ export function RequestDetail({ params }: { params: Promise<{ requestId: string 
   const order = query.data;
   const line = getLine(order.location.lineId);
   const part = getPart(order.partId);
+  // Reachable only while they're still on the way to you.
+  const bringer = isClosed(order) ? null : bringerContact(order);
 
   return (
     <div className="flex flex-col gap-5">
@@ -114,6 +118,15 @@ export function RequestDetail({ params }: { params: Promise<{ requestId: string 
                 <span className="text-muted">, {DELIVERY_ETA[order.delivery]}</span>
               )}
             </dd>
+            {bringer && (
+              <>
+                <dt className="text-muted">{bringer.role}</dt>
+                <dd className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  {bringer.name}
+                  <CallButton contact={bringer} />
+                </dd>
+              </>
+            )}
             {order.note && (
               <>
                 <dt className="text-muted">Note</dt>

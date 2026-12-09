@@ -9,7 +9,9 @@ import { OrderTimeline } from "@/features/requests/order-timeline";
 import { RequestSummary } from "@/features/requests/request-summary";
 import { DoneList, RoleSection } from "@/features/requests/role-sections";
 import { useOrderAction, useOrders } from "@/lib/api/hooks";
-import { DEFAULT_EXPERT, EXPERTS, getExpert, getPart } from "@/lib/catalog/data";
+import { CallButton, DirectionsButton } from "@/features/requests/contact-actions";
+import { mechanicContact } from "@/lib/catalog/contacts";
+import { DEFAULT_EXPERT, EXPERTS, getExpert, getPart, technicianName } from "@/lib/catalog/data";
 import { EXPERT_NEXT_STEP, EXPERT_STAGE_LABEL } from "@/lib/domain/labels";
 import { isClosed } from "@/lib/domain/order-machine";
 import { byPriority } from "@/lib/domain/priority";
@@ -148,6 +150,7 @@ function OpenJob({ order, expert, now }: { order: Order; expert: Expert; now: Da
 
 function ActiveJob({ order }: { order: Order }) {
   const mutation = useOrderAction(order.id);
+  const mechanic = mechanicContact(order);
   const nextLabel = order.expertStage ? EXPERT_NEXT_STEP[order.expertStage] : null;
   return (
     <RequestSummary
@@ -171,6 +174,15 @@ function ActiveJob({ order }: { order: Order }) {
           <span className="font-medium">{EXPERT_STAGE_LABEL[order.expertStage]}</span>
         </p>
       )}
+      <p className="text-sm">
+        <span className="text-muted">Meet </span>
+        <span className="font-medium">{mechanic?.name ?? technicianName(order.requestedBy)}</span>
+        <span className="text-muted"> at the machine</span>
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <DirectionsButton order={order} />
+        {mechanic && <CallButton contact={mechanic} />}
+      </div>
       {order.note && <p className="rounded-lg bg-surface-2 p-3 text-sm">“{order.note}”</p>}
       <ErrorLine error={mutation.error} />
       <details className="text-sm">

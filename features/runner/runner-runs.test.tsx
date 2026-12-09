@@ -56,4 +56,21 @@ describe("RunnerRuns", () => {
     ).toBeInTheDocument();
     expect(window.localStorage.getItem("partrunner:pref:runner")).toBe("Mira Hoffmann");
   });
+
+  it("gives the runner directions and a way to call the mechanic", async () => {
+    const { user } = renderWithQuery(
+      <>
+        <RunnerPicker />
+        <RunnerRuns />
+      </>,
+    );
+    await needsYouIsEmpty();
+    await user.selectOptions(screen.getByLabelText("Working as"), "Mira Hoffmann");
+    const carrying = screen.getByRole("region", { name: /Needs you now/ });
+    const call = await within(carrying).findByRole("link", { name: /^Call / });
+    expect(call.getAttribute("href")).toMatch(/^tel:\+447700900\d{3}$/);
+    const directions = within(carrying).getByRole("link", { name: /^Directions to / });
+    expect(directions).toHaveAttribute("href", expect.stringContaining("travelmode=walking"));
+    expect(directions).toHaveAttribute("target", "_blank");
+  });
 });

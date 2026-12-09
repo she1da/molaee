@@ -6,8 +6,10 @@ import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/field";
 import { EmptyState, ErrorState, LoadingBlock } from "@/components/ui/states";
 import { DoneList, RoleSection } from "@/features/requests/role-sections";
+import { CallButton, DirectionsButton } from "@/features/requests/contact-actions";
 import { RequestSummary } from "@/features/requests/request-summary";
 import { useOrderAction, useOrders } from "@/lib/api/hooks";
+import { mechanicContact } from "@/lib/catalog/contacts";
 import { RUNNERS, technicianName } from "@/lib/catalog/data";
 import { byPriority } from "@/lib/domain/priority";
 import type { Order } from "@/lib/domain/schemas";
@@ -144,6 +146,7 @@ function Ready({ order, runner, now }: { order: Order; runner: string; now: Date
 
 function Carrying({ order }: { order: Order }) {
   const mutation = useOrderAction(order.id);
+  const mechanic = mechanicContact(order);
   return (
     <RequestSummary
       order={order}
@@ -163,6 +166,10 @@ function Carrying({ order }: { order: Order }) {
         <span className="text-muted">Hand it to </span>
         <span className="font-medium">{technicianName(order.requestedBy)}</span>
       </p>
+      <div className="flex flex-wrap gap-2">
+        <DirectionsButton order={order} />
+        {mechanic && <CallButton contact={mechanic} />}
+      </div>
       {order.note && <p className="rounded-lg bg-surface-2 p-3 text-sm">“{order.note}”</p>}
       <ErrorLine error={mutation.error} />
     </RequestSummary>
