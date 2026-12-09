@@ -27,8 +27,13 @@ jobs:
       - run: pnpm build-storybook --quiet
 
   e2e:
-    name: End-to-end and accessibility
+    name: End-to-end, accessibility and visual
     runs-on: ubuntu-latest
+    # The same image `pnpm e2e:visual` uses, so screenshots match the committed baselines.
+    # Keep the tag in step with @playwright/test in package.json.
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.2-noble
+      options: --ipc=host
     steps:
       - uses: actions/checkout@v5
       - uses: pnpm/action-setup@v4
@@ -37,7 +42,6 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm e2e
       - uses: actions/upload-artifact@v5
         if: failure()

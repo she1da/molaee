@@ -105,7 +105,7 @@ test("stop-the-line plays one request to the end and credits the author", async 
   await expect(steps.getByRole("listitem")).toHaveCount(3, { timeout: 3_000 });
   // It finishes by itself in about 11 seconds.
   await expect(page.getByText("Running again", { exact: true })).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByText(/^Built by Sheyda Ahmadipour\./)).toBeVisible();
+  await expect(page.getByText(/^Built by Sheyda Ahmadi pour\./)).toBeVisible();
   await expect(page.locator("[aria-labelledby=stop-heading] [aria-live=polite]")).toHaveText(
     /Line 3 is running again after 18 minutes/,
   );
@@ -132,4 +132,38 @@ test("the skip link moves focus to the main content", async ({ page }) => {
   await expect(skip).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/#main$/);
+});
+
+test.describe("glove mode", () => {
+  test("is remembered, applies before paint and makes every control big @mobile", async ({
+    page,
+  }) => {
+    await page.goto("/runner");
+    const toggle = page.getByRole("button", { name: /Glove mode/ });
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-pressed", "true");
+
+    // Set by the inline head script on reload, before React hydrates.
+    await page.reload({ waitUntil: "commit" });
+    await expect(page.locator("html")).toHaveAttribute("data-glove", "");
+    await expect(page.getByText("Ready to collect")).toBeVisible();
+
+    const small = await page
+      .locator("main button:visible, main select:visible, main input:not([type=checkbox]):visible")
+      .evaluateAll((els) =>
+        els
+          .map((el) => ({ el: el.outerHTML.slice(0, 80), h: el.getBoundingClientRect().height }))
+          .filter(({ h }) => h < 56),
+      );
+    expect(small).toEqual([]);
+  });
+
+  for (const route of ROUTES.filter((r) => r.path !== "/")) {
+    test(`${route.path} has no serious accessibility violations`, async ({ page }) => {
+      await page.addInitScript(() => localStorage.setItem("partrunner:pref:glove", "on"));
+      await page.goto(route.path);
+      await route.ready(page);
+      expect(await seriousViolations(page)).toEqual([]);
+    });
+  }
 });

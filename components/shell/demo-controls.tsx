@@ -19,7 +19,7 @@ export function SimulateSwitch() {
         onCheckedChange={(checked) => setSimulate(checked ? "on" : "off")}
         className="relative h-6 w-10 shrink-0 rounded-full bg-line-strong transition-colors data-[state=checked]:bg-primary"
       >
-        <Switch.Thumb className="block size-5 translate-x-0.5 rounded-full bg-surface shadow transition-transform data-[state=checked]:translate-x-[18px]" />
+        <Switch.Thumb className="block size-5 translate-x-0.5 rounded-full bg-surface shadow transition-transform data-[state=checked]:translate-x-4.5" />
       </Switch.Root>
       <label htmlFor={id} className="text-sm whitespace-nowrap">
         Simulate activity

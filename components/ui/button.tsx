@@ -15,10 +15,11 @@ export const buttonVariants = cva(
         danger: "border border-danger/40 bg-surface text-danger hover:bg-danger-soft",
       },
       size: {
-        sm: "h-8 px-3 text-sm",
-        md: "h-10 px-4 text-sm",
-        lg: "h-12 px-5 text-base",
-        icon: "size-10",
+        // Glove mode sizes are on top of its larger root font: md is 60px tall there.
+        sm: "h-8 px-3 text-sm glove:h-10",
+        md: "h-10 px-4 text-sm glove:h-12 glove:text-base",
+        lg: "h-12 px-5 text-base glove:h-14",
+        icon: "size-10 glove:size-12",
       },
     },
     defaultVariants: { variant: "primary", size: "md" },

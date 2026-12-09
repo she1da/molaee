@@ -141,7 +141,7 @@ export default function HomePage() {
       <div className="mx-auto flex max-w-6xl flex-col gap-20 py-4 md:gap-28 md:py-10">
         {/* Hero */}
         <section className="grid items-center gap-12 lg:grid-cols-[1fr_1.05fr]">
-          <div className="flex flex-col gap-6">
+          <div className="flex flex-col gap-6 lg:self-start lg:pt-6">
             <p className="font-hand text-2xl font-bold text-muted">Spare parts for a car plant</p>
             <h1 className="text-4xl font-semibold tracking-tight text-balance md:text-6xl">
               Get the right part to a stopped machine,{" "}

@@ -27,7 +27,7 @@ export function Sheet({ open, onOpenChange, title, description, children, classN
           className={cn(
             "fixed z-50 flex flex-col overflow-hidden bg-surface shadow-2xl",
             "inset-x-0 bottom-0 max-h-[90dvh] rounded-t-2xl",
-            "md:inset-y-0 md:right-0 md:left-auto md:max-h-none md:w-[440px] md:rounded-none md:border-l md:border-line",
+            "md:inset-y-0 md:right-0 md:left-auto md:max-h-none md:w-[440px] md:rounded-none md:border-l md:border-line md:glove:w-[560px]",
             className,
           )}
         >

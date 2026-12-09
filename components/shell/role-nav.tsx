@@ -14,7 +14,7 @@ export const ROLES = [
 
 function RoleLinks({ activeHref }: { activeHref?: string }) {
   return (
-    <ul className="flex w-full rounded-xl bg-surface-2 p-1 ring-1 ring-line ring-inset md:w-auto">
+    <ul className="flex w-full rounded-xl bg-surface-2 p-1 ring-1 ring-line ring-inset md:w-auto glove:max-sm:grid glove:max-sm:grid-cols-2">
       {ROLES.map(({ href, label, icon: Icon }) => {
         const active = href === activeHref;
         return (
@@ -23,7 +23,7 @@ function RoleLinks({ activeHref }: { activeHref?: string }) {
               href={href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex h-9 items-center justify-center gap-2 rounded-lg px-2 text-sm font-medium whitespace-nowrap text-muted transition-colors hover:text-ink sm:px-3",
+                "flex h-9 items-center justify-center gap-2 rounded-lg px-2 text-sm font-medium whitespace-nowrap text-muted transition-colors hover:text-ink sm:px-3 glove:h-12",
                 active && "bg-surface text-ink shadow-sm ring-1 ring-line",
               )}
             >

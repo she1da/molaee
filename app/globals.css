@@ -2,6 +2,8 @@
 
 /* Dark styles follow the resolved theme on <html data-theme>, set before paint. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+/* Glove mode (large text, big buttons) is on <html data-glove>, also set before paint. */
+@custom-variant glove (&:where([data-glove], [data-glove] *));
 
 :root {
   color-scheme: light;
@@ -93,6 +95,14 @@
     background: var(--bg);
     color: var(--ink);
     -webkit-text-size-adjust: 100%;
+  }
+  /* Every size in the app is in rem, so this grows text, spacing and controls together. */
+  html[data-glove] {
+    font-size: 125%;
+  }
+  [data-glove] :focus-visible {
+    outline-width: 3px;
+    outline-offset: 3px;
   }
   body {
     font-family: var(--font-sans);

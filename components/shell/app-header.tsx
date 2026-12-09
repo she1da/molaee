@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { ResetDemoButton } from "./demo-controls";
+import { GloveModeToggle } from "./glove-mode";
 import { RoleNav, RoleNavFallback } from "./role-nav";
 import { ThemeToggle } from "./theme";
 
@@ -31,6 +32,7 @@ export function AppHeader() {
           </Suspense>
         </div>
         <div className="ml-auto flex items-center gap-1">
+          <GloveModeToggle />
           <ThemeToggle />
           <ResetDemoButton />
         </div>

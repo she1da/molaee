@@ -158,7 +158,7 @@ function OrderGrid({
             className="pl-9"
           />
         </div>
-        <div className="grid grid-cols-2 gap-3 md:flex">
+        <div className="grid grid-cols-2 gap-3 md:flex glove:max-sm:grid-cols-1">
           <Select
             aria-label="Status"
             value={statusFilter}
